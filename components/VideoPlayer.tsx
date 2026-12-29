@@ -1,4 +1,4 @@
-'use client';
+TSX'use client';
 
 import { useEffect, useRef, useState } from 'react';
 
@@ -22,10 +22,12 @@ export default function VideoPlayer({ videoSrc, title, onComplete, onProgress }:
       // @ts-ignore
       else if (video.webkitRequestFullscreen) video.webkitRequestFullscreen();
       // Try to lock landscape on mobile
-      // @ts-ignore
-      if (screen.orientation && screen.orientation.lock) {
-        try { await screen.orientation.lock('landscape'); } catch {}
-      }
+      try {
+        // @ts-expect-error - orientation.lock is not in all TS libs
+        if (screen.orientation && typeof screen.orientation.lock === 'function') {
+          await screen.orientation.lock('landscape');
+        }
+      } catch {}
     } catch (e) {
       console.log('Fullscreen not available');
     }
