@@ -6,7 +6,7 @@ export default function Watch() {
   const [completed, setCompleted] = useState(false);
   const videoRef = useRef(null);
 
-  const videoUrl = https://tnhgrbernltwuvbuqycj.supabase.co/storage/v1/object/public/Videos/main-video%20copy.mp4
+  const videoUrl = https://tnhgrbernltwuvbuqycj.supabase.co/storage/v1/object/public/Videos/main-video%20copy.mp4;
 
   const handleStart = (e) => {
     e.preventDefault();
