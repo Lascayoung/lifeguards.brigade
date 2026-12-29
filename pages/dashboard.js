@@ -8,9 +8,9 @@ const supabase = createClient(
 
 export default function Dashboard() {
   const [user, setUser] = useState(null);
+  const [activeTab, setActiveTab] = useState('home');
   const [tempLink, setTempLink] = useState('');
   const [copied, setCopied] = useState(false);
-  const [showPassword, setShowPassword] = useState(false);
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [passwordMessage, setPasswordMessage] = useState('');
@@ -21,8 +21,6 @@ export default function Dashboard() {
       else setUser(data.user);
     });
   }, []);
-
-  const baseLink = user ? `lifeguardsbrigade.com/watch/${user.email.split('@')[0]}` : '';
 
   const generateTempLink = () => {
     const token = Math.random().toString(36).substring(2, 8);
@@ -57,42 +55,37 @@ export default function Dashboard() {
   if (!user) return <div style={{background:'black',minHeight:'100vh'}} />;
 
   return (
-    <div style={{background:'black',color:'white',minHeight:'100vh',display:'flex'}}>
-      <div style={{width:'80px',borderRight:'1px solid #222',display:'flex',flexDirection:'column',alignItems:'center',paddingTop:'2rem',gap:'2rem'}}>
-        <img src="/logo.png" alt="Logo" style={{width:'50px'}} />
-        <div style={{fontSize:'1.5rem',color:'#84cc16',cursor:'pointer'}}>⌂</div>
-        <div style={{fontSize:'1.5rem',color:'#84cc16',cursor:'pointer'}}>🔍</div>
-        <div style={{fontSize:'1.5rem',color:'#84cc16',cursor:'pointer'}}>⤴</div>
-        <div onClick={() => setShowPassword(!showPassword)} style={{fontSize:'1.5rem',color:'#84cc16',cursor:'pointer'}} title="Change Password">⚙</div>
-      </div>
-
-      <div style={{flex:1,padding:'2rem 3rem'}}>
-        <h1 style={{fontSize:'3rem',color:'#84cc16',marginBottom:'2rem',fontWeight:'700'}}>Your Dashboard</h1>
-
-        <div style={{background:'#111',borderRadius:'16px',padding:'1.5rem',marginBottom:'1.5rem',maxWidth:'700px'}}>
-          <h2 style={{marginBottom:'0.5rem'}}>Permanent base link</h2>
-          <p style={{fontSize:'1.25rem',marginBottom:'1.5rem'}}>{baseLink}</p>
-          <button onClick={generateTempLink} style={{background:'#84cc16',color:'black',width:'100%',padding:'14px',border:'none',borderRadius:'10px',fontSize:'1.1rem',fontWeight:'600',cursor:'pointer'}}>
-            Create 48-hour share link
-          </button>
-          {tempLink && (
-            <div style={{marginTop:'1rem'}}>
-              <p style={{color:'#84cc16',wordBreak:'break-all',marginBottom:'0.75rem'}}>{tempLink}</p>
-              <button onClick={copyLink} style={{background:'#222',color:'white',padding:'8px 16px',border:'1px solid #84cc16',borderRadius:'6px',cursor:'pointer'}}>
-                {copied ? 'Copied!' : 'Copy Link'}
+    <div style={{background:'black',color:'white',minHeight:'100vh',display:'flex',flexDirection:'column'}}>
+      {/* Main content */}
+      <div style={{flex:1,display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',padding:'2rem',textAlign:'center'}}>
+        {activeTab === 'home' && (
+          <div>
+            <h1 style={{fontSize:'2.5rem',color:'#84cc16',marginBottom:'2rem'}}>Your Dashboard</h1>
+            {!tempLink ? (
+              <button onClick={generateTempLink} style={{background:'#84cc16',color:'black',padding:'16px 48px',border:'none',borderRadius:'10px',fontSize:'1.2rem',fontWeight:'600',cursor:'pointer'}}>
+                Generate Link
               </button>
-            </div>
-          )}
-        </div>
+            ) : (
+              <div>
+                <button onClick={copyLink} style={{background:'#84cc16',color:'black',padding:'16px 48px',border:'none',borderRadius:'10px',fontSize:'1.2rem',fontWeight:'600',cursor:'pointer'}}>
+                  {copied ? 'Copied!' : 'Copy Link'}
+                </button>
+                <p style={{marginTop:'1.5rem',fontSize:'0.9rem',color:'#888'}}>Link expires 48 hrs after generated</p>
+              </div>
+            )}
+          </div>
+        )}
 
-        <div style={{background:'#111',borderRadius:'16px',padding:'1.5rem',maxWidth:'700px',marginBottom:'1.5rem'}}>
-          <h2 style={{marginBottom:'0.5rem'}}>Your viewers</h2>
-          <p style={{color:'#888'}}>No active viewers yet. Share your link to start tracking.</p>
-        </div>
+        {activeTab === 'tracking' && (
+          <div>
+            <h1 style={{fontSize:'2.5rem',color:'#84cc16',marginBottom:'1rem'}}>Tracking</h1>
+            <p style={{color:'#888'}}>No active viewers yet. Share your link to start tracking.</p>
+          </div>
+        )}
 
-        {showPassword && (
-          <div style={{background:'#111',borderRadius:'16px',padding:'1.5rem',maxWidth:'400px'}}>
-            <h3 style={{marginBottom:'1rem'}}>Change Password</h3>
+        {activeTab === 'settings' && (
+          <div style={{maxWidth:'400px',width:'100%'}}>
+            <h1 style={{fontSize:'2.5rem',color:'#84cc16',marginBottom:'1.5rem'}}>Settings</h1>
             <form onSubmit={changePassword} style={{display:'flex',flexDirection:'column',gap:'0.75rem'}}>
               <input
                 type="password"
@@ -100,7 +93,7 @@ export default function Dashboard() {
                 value={currentPassword}
                 onChange={(e) => setCurrentPassword(e.target.value)}
                 autoComplete="current-password"
-                style={{padding:'10px',borderRadius:'6px',border:'2px solid #84cc16',background:'black',color:'white'}}
+                style={{padding:'12px',borderRadius:'6px',border:'2px solid #84cc16',background:'black',color:'white'}}
                 required
               />
               <input
@@ -109,16 +102,29 @@ export default function Dashboard() {
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
                 autoComplete="new-password"
-                style={{padding:'10px',borderRadius:'6px',border:'2px solid #84cc16',background:'black',color:'white'}}
+                style={{padding:'12px',borderRadius:'6px',border:'2px solid #84cc16',background:'black',color:'white'}}
                 required
               />
-              <button type="submit" style={{background:'#84cc16',color:'black',padding:'10px',border:'none',borderRadius:'6px',fontWeight:'600',cursor:'pointer'}}>
+              <button type="submit" style={{background:'#84cc16',color:'black',padding:'12px',border:'none',borderRadius:'6px',fontWeight:'600',cursor:'pointer'}}>
                 Update Password
               </button>
             </form>
-            {passwordMessage && <p style={{marginTop:'0.75rem',color: passwordMessage.includes('updated') ? '#84cc16' : 'red'}}>{passwordMessage}</p>}
+            {passwordMessage && <p style={{marginTop:'1rem',color: passwordMessage.includes('updated') ? '#84cc16' : 'red'}}>{passwordMessage}</p>}
           </div>
         )}
+      </div>
+
+      {/* Bottom menu bar */}
+      <div style={{display:'flex',justifyContent:'space-around',alignItems:'center',height:'70px',borderTop:'1px solid #222',background:'#111'}}>
+        <div onClick={() => setActiveTab('home')} style={{color: activeTab === 'home' ? '#84cc16' : '#666',fontSize:'1.5rem',cursor:'pointer',textAlign:'center'}}>
+          ⌂<br /><span style={{fontSize:'0.7rem'}}>Home</span>
+        </div>
+        <div onClick={() => setActiveTab('tracking')} style={{color: activeTab === 'tracking' ? '#84cc16' : '#666',fontSize:'1.5rem',cursor:'pointer',textAlign:'center'}}>
+          📊<br /><span style={{fontSize:'0.7rem'}}>Tracking</span>
+        </div>
+        <div onClick={() => setActiveTab('settings')} style={{color: activeTab === 'settings' ? '#84cc16' : '#666',fontSize:'1.5rem',cursor:'pointer',textAlign:'center'}}>
+          ⚙<br /><span style={{fontSize:'0.7rem'}}>Settings</span>
+        </div>
       </div>
     </div>
   );
