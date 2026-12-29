@@ -56,21 +56,21 @@ export default function Dashboard() {
 
   return (
     <div style={{background:'black',color:'white',minHeight:'100vh',display:'flex',flexDirection:'column'}}>
-      {/* Main content */}
       <div style={{flex:1,display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',padding:'2rem',textAlign:'center'}}>
         {activeTab === 'home' && (
           <div>
-            <h1 style={{fontSize:'2.5rem',color:'#84cc16',marginBottom:'2rem'}}>Your Dashboard</h1>
+            <h1 style={{fontSize:'1.75rem',color:'#84cc16',marginBottom:'2.5rem',maxWidth:'500px',lineHeight:'1.3'}}>Network Marketing Explained in 15 Min</h1>
             {!tempLink ? (
-              <button onClick={generateTempLink} style={{background:'#84cc16',color:'black',padding:'16px 48px',border:'none',borderRadius:'10px',fontSize:'1.2rem',fontWeight:'600',cursor:'pointer'}}>
-                Generate Link
+              <button onClick={generateTempLink} style={{background:'#84cc16',color:'black',padding:'16px 40px',border:'none',borderRadius:'10px',fontSize:'1.1rem',fontWeight:'600',cursor:'pointer'}}>
+                Generate 48 hr link
               </button>
             ) : (
-              <div>
-                <button onClick={copyLink} style={{background:'#84cc16',color:'black',padding:'16px 48px',border:'none',borderRadius:'10px',fontSize:'1.2rem',fontWeight:'600',cursor:'pointer'}}>
+              <div style={{maxWidth:'400px'}}>
+                <button onClick={copyLink} style={{background:'#84cc16',color:'black',padding:'16px 40px',border:'none',borderRadius:'10px',fontSize:'1.1rem',fontWeight:'600',cursor:'pointer'}}>
                   {copied ? 'Copied!' : 'Copy Link'}
                 </button>
-                <p style={{marginTop:'1.5rem',fontSize:'0.9rem',color:'#888'}}>Link expires 48 hrs after generated</p>
+                <p style={{marginTop:'1rem',color:'#84cc16',wordBreak:'break-all',fontSize:'0.9rem'}}>{tempLink}</p>
+                <p style={{marginTop:'1rem',fontSize:'0.85rem',color:'#888'}}>Link expires 48 hrs after generated</p>
               </div>
             )}
           </div>
@@ -78,14 +78,14 @@ export default function Dashboard() {
 
         {activeTab === 'tracking' && (
           <div>
-            <h1 style={{fontSize:'2.5rem',color:'#84cc16',marginBottom:'1rem'}}>Tracking</h1>
+            <h1 style={{fontSize:'2rem',color:'#84cc16',marginBottom:'1rem'}}>Tracking</h1>
             <p style={{color:'#888'}}>No active viewers yet. Share your link to start tracking.</p>
           </div>
         )}
 
         {activeTab === 'settings' && (
           <div style={{maxWidth:'400px',width:'100%'}}>
-            <h1 style={{fontSize:'2.5rem',color:'#84cc16',marginBottom:'1.5rem'}}>Settings</h1>
+            <h1 style={{fontSize:'2rem',color:'#84cc16',marginBottom:'1.5rem'}}>Settings</h1>
             <form onSubmit={changePassword} style={{display:'flex',flexDirection:'column',gap:'0.75rem'}}>
               <input
                 type="password"
@@ -114,16 +114,18 @@ export default function Dashboard() {
         )}
       </div>
 
-      {/* Bottom menu bar */}
-      <div style={{display:'flex',justifyContent:'space-around',alignItems:'center',height:'70px',borderTop:'1px solid #222',background:'#111'}}>
-        <div onClick={() => setActiveTab('home')} style={{color: activeTab === 'home' ? '#84cc16' : '#666',fontSize:'1.5rem',cursor:'pointer',textAlign:'center'}}>
-          ⌂<br /><span style={{fontSize:'0.7rem'}}>Home</span>
+      {/* Bottom menu - centered and close together */}
+      <div style={{display:'flex',justifyContent:'center',alignItems:'center',height:'70px',borderTop:'1px solid #222',background:'#111',gap:'3rem'}}>
+        <div onClick={() => setActiveTab('home')} title="Home" style={{color: activeTab === 'home' ? '#84cc16' : '#666',fontSize:'1.8rem',cursor:'pointer'}}>
+          ⌂
         </div>
-        <div onClick={() => setActiveTab('tracking')} style={{color: activeTab === 'tracking' ? '#84cc16' : '#666',fontSize:'1.5rem',cursor:'pointer',textAlign:'center'}}>
-          📊<br /><span style={{fontSize:'0.7rem'}}>Tracking</span>
+        <div onClick={() => setActiveTab('tracking')} title="Tracking" style={{cursor:'pointer',display:'flex',alignItems:'flex-end',gap:'3px',height:'24px'}}>
+          <div style={{width:'5px',height:'10px',background: activeTab === 'tracking' ? '#84cc16' : '#444',borderRadius:'1px'}}></div>
+          <div style={{width:'5px',height:'16px',background: activeTab === 'tracking' ? '#84cc16' : '#444',borderRadius:'1px'}}></div>
+          <div style={{width:'5px',height:'22px',background: activeTab === 'tracking' ? '#84cc16' : '#444',borderRadius:'1px'}}></div>
         </div>
-        <div onClick={() => setActiveTab('settings')} style={{color: activeTab === 'settings' ? '#84cc16' : '#666',fontSize:'1.5rem',cursor:'pointer',textAlign:'center'}}>
-          ⚙<br /><span style={{fontSize:'0.7rem'}}>Settings</span>
+        <div onClick={() => setActiveTab('settings')} title="Settings" style={{color: activeTab === 'settings' ? '#84cc16' : '#666',fontSize:'1.8rem',cursor:'pointer'}}>
+          ⚙
         </div>
       </div>
     </div>
