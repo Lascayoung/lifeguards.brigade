@@ -73,6 +73,7 @@ export default function Dashboard() {
             placeholder="New password"
             value={newPassword}
             onChange={(e) => setNewPassword(e.target.value)}
+            autoComplete="new-password"
             style={{padding:'10px',borderRadius:'6px',border:'2px solid #84cc16',background:'black',color:'white'}}
             required
           />
