@@ -14,7 +14,7 @@ export default function Home() {
         href="/login"
         style={{ background: '#84cc16', color: 'black', padding: '0.75rem 2.5rem', borderRadius: '0.5rem', fontWeight: '600', textDecoration: 'none', fontSize: '1.125rem' }}
       >
-        Member Login
+        Member Login 
       </a>
       <p style={{ marginTop: '2rem', fontSize: '0.875rem', color: '#84cc16' }}>lifeguardsbrigade.com / your-name</p>
     </main>
