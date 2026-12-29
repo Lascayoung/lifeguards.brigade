@@ -1,6 +1,6 @@
 TSX'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 
 interface VideoPlayerProps {
   videoSrc: string;
@@ -19,15 +19,6 @@ export default function VideoPlayer({ videoSrc, title, onComplete, onProgress }:
     if (!video) return;
     try {
       if (video.requestFullscreen) await video.requestFullscreen();
-      // @ts-ignore
-      else if (video.webkitRequestFullscreen) video.webkitRequestFullscreen();
-      // Try to lock landscape on mobile
-      try {
-        // @ts-expect-error - orientation.lock is not in all TS libs
-        if (screen.orientation && typeof screen.orientation.lock === 'function') {
-          await screen.orientation.lock('landscape');
-        }
-      } catch {}
     } catch (e) {
       console.log('Fullscreen not available');
     }
@@ -49,8 +40,6 @@ export default function VideoPlayer({ videoSrc, title, onComplete, onProgress }:
     setCompleted(true);
     setPlaying(false);
     if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
-    // @ts-ignore
-    if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock();
     onComplete();
   };
 
@@ -70,13 +59,6 @@ export default function VideoPlayer({ videoSrc, title, onComplete, onProgress }:
           onEnded={handleEnded}
           playsInline
         />
-        {!playing && !completed && (
-          <div className="absolute inset-0 flex items-center justify-center bg-black/40 pointer-events-none">
-            <div className="bg-blue-600 hover:bg-blue-500 text-white rounded-full w-20 h-20 flex items-center justify-center text-4xl">
-              ▶
-            </div>
-          </div>
-        )}
       </div>
     </div>
   );
