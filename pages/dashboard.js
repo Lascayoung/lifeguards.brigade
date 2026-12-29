@@ -56,65 +56,66 @@ export default function Dashboard() {
 
   return (
     <div style={{background:'black',color:'white',minHeight:'100vh',display:'flex',flexDirection:'column'}}>
-      <div style={{flex:1,display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',padding:'2rem',textAlign:'center'}}>
-        {activeTab === 'home' && (
-          <div>
-            <h1 style={{fontSize:'1.75rem',color:'#84cc16',marginBottom:'2.5rem',maxWidth:'500px',lineHeight:'1.3'}}>Network Marketing Explained in 15 Min</h1>
-            {!tempLink ? (
-              <button onClick={generateTempLink} style={{background:'#84cc16',color:'black',padding:'16px 40px',border:'none',borderRadius:'10px',fontSize:'1.1rem',fontWeight:'600',cursor:'pointer'}}>
-                Generate 48 hr link
-              </button>
-            ) : (
-              <div style={{maxWidth:'400px'}}>
-                <button onClick={copyLink} style={{background:'#84cc16',color:'black',padding:'16px 40px',border:'none',borderRadius:'10px',fontSize:'1.1rem',fontWeight:'600',cursor:'pointer'}}>
-                  {copied ? 'Copied!' : 'Copy Link'}
+      <div style={{flex:1,display:'flex',alignItems:'center',justifyContent:'center',padding:'2rem'}}>
+        <div style={{textAlign:'center',width:'100%',maxWidth:'500px'}}>
+          {activeTab === 'home' && (
+            <div>
+              <h1 style={{fontSize:'1.75rem',color:'#84cc16',marginBottom:'2.5rem',lineHeight:'1.3'}}>Network Marketing Explained in 15 Min</h1>
+              {!tempLink ? (
+                <button onClick={generateTempLink} style={{background:'#84cc16',color:'black',padding:'16px 40px',border:'none',borderRadius:'10px',fontSize:'1.1rem',fontWeight:'600',cursor:'pointer'}}>
+                  Generate 48 hr link
                 </button>
-                <p style={{marginTop:'1rem',color:'#84cc16',wordBreak:'break-all',fontSize:'0.9rem'}}>{tempLink}</p>
-                <p style={{marginTop:'1rem',fontSize:'0.85rem',color:'#888'}}>Link expires 48 hrs after generated</p>
-              </div>
-            )}
-          </div>
-        )}
+              ) : (
+                <div>
+                  <button onClick={copyLink} style={{background:'#84cc16',color:'black',padding:'16px 40px',border:'none',borderRadius:'10px',fontSize:'1.1rem',fontWeight:'600',cursor:'pointer'}}>
+                    {copied ? 'Copied!' : 'Copy Link'}
+                  </button>
+                  <p style={{marginTop:'1rem',color:'#84cc16',wordBreak:'break-all',fontSize:'0.9rem'}}>{tempLink}</p>
+                  <p style={{marginTop:'1rem',fontSize:'0.85rem',color:'#888'}}>Link expires 48 hrs after generated</p>
+                </div>
+              )}
+            </div>
+          )}
 
-        {activeTab === 'tracking' && (
-          <div>
-            <h1 style={{fontSize:'2rem',color:'#84cc16',marginBottom:'1rem'}}>Tracking</h1>
-            <p style={{color:'#888'}}>No active viewers yet. Share your link to start tracking.</p>
-          </div>
-        )}
+          {activeTab === 'tracking' && (
+            <div>
+              <h1 style={{fontSize:'2rem',color:'#84cc16',marginBottom:'1rem'}}>Tracking</h1>
+              <p style={{color:'#888'}}>No active viewers yet. Share your link to start tracking.</p>
+            </div>
+          )}
 
-        {activeTab === 'settings' && (
-          <div style={{maxWidth:'400px',width:'100%'}}>
-            <h1 style={{fontSize:'2rem',color:'#84cc16',marginBottom:'1.5rem'}}>Settings</h1>
-            <form onSubmit={changePassword} style={{display:'flex',flexDirection:'column',gap:'0.75rem'}}>
-              <input
-                type="password"
-                placeholder="Current password"
-                value={currentPassword}
-                onChange={(e) => setCurrentPassword(e.target.value)}
-                autoComplete="current-password"
-                style={{padding:'12px',borderRadius:'6px',border:'2px solid #84cc16',background:'black',color:'white'}}
-                required
-              />
-              <input
-                type="password"
-                placeholder="New password"
-                value={newPassword}
-                onChange={(e) => setNewPassword(e.target.value)}
-                autoComplete="new-password"
-                style={{padding:'12px',borderRadius:'6px',border:'2px solid #84cc16',background:'black',color:'white'}}
-                required
-              />
-              <button type="submit" style={{background:'#84cc16',color:'black',padding:'12px',border:'none',borderRadius:'6px',fontWeight:'600',cursor:'pointer'}}>
-                Update Password
-              </button>
-            </form>
-            {passwordMessage && <p style={{marginTop:'1rem',color: passwordMessage.includes('updated') ? '#84cc16' : 'red'}}>{passwordMessage}</p>}
-          </div>
-        )}
+          {activeTab === 'settings' && (
+            <div>
+              <h1 style={{fontSize:'2rem',color:'#84cc16',marginBottom:'1.5rem'}}>Settings</h1>
+              <form onSubmit={changePassword} style={{display:'flex',flexDirection:'column',gap:'0.75rem'}}>
+                <input
+                  type="password"
+                  placeholder="Current password"
+                  value={currentPassword}
+                  onChange={(e) => setCurrentPassword(e.target.value)}
+                  autoComplete="current-password"
+                  style={{padding:'12px',borderRadius:'6px',border:'2px solid #84cc16',background:'black',color:'white'}}
+                  required
+                />
+                <input
+                  type="password"
+                  placeholder="New password"
+                  value={newPassword}
+                  onChange={(e) => setNewPassword(e.target.value)}
+                  autoComplete="new-password"
+                  style={{padding:'12px',borderRadius:'6px',border:'2px solid #84cc16',background:'black',color:'white'}}
+                  required
+                />
+                <button type="submit" style={{background:'#84cc16',color:'black',padding:'12px',border:'none',borderRadius:'6px',fontWeight:'600',cursor:'pointer'}}>
+                  Update Password
+                </button>
+              </form>
+              {passwordMessage && <p style={{marginTop:'1rem',color: passwordMessage.includes('updated') ? '#84cc16' : 'red'}}>{passwordMessage}</p>}
+            </div>
+          )}
+        </div>
       </div>
 
-      {/* Bottom menu - centered and close together */}
       <div style={{display:'flex',justifyContent:'center',alignItems:'center',height:'70px',borderTop:'1px solid #222',background:'#111',gap:'3rem'}}>
         <div onClick={() => setActiveTab('home')} title="Home" style={{color: activeTab === 'home' ? '#84cc16' : '#666',fontSize:'1.8rem',cursor:'pointer'}}>
           ⌂
