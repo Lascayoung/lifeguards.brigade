@@ -1,5 +1,3 @@
-TSX'use client';
-
 import { useRef, useState } from 'react';
 
 interface VideoPlayerProps {
