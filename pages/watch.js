@@ -75,7 +75,7 @@ export default function Watch() {
 
   if (completed) {
     return (
-      <div style={{background:'black',color:'white',minHeight:'100vh',display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',padding:'2rem',textAlign:'center'}}>
+      <div style={{background:'black',color:'#3b82f6',minHeight:'100vh',display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',padding:'2rem',textAlign:'center'}}>
         <h2 style={{fontSize:'2rem',marginBottom:'1.5rem'}}>Thanks for watching!</h2>
         <p style={{fontSize:'1.3rem',maxWidth:'500px',lineHeight:'1.5'}}>
           Reach out to whoever referred you and get your FAQ's link of questions and try it out for yourself!<br />
