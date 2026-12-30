@@ -1,21 +1,48 @@
 import { useState, useRef, useEffect } from 'react';
+import { createClient } from '@supabase/supabase-js';
+
+const supabase = createClient(
+  process.env.NEXT_PUBLIC_SUPABASE_URL,
+  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
+);
 
 export default function Watch() {
   const [name, setName] = useState('');
   const [started, setStarted] = useState(false);
   const [completed, setCompleted] = useState(false);
+  const [viewerId, setViewerId] = useState(null);
   const videoRef = useRef(null);
 
   const videoUrl = 'https://tnhgrbernltwuvbuqycj.supabase.co/storage/v1/object/public/Videos/main-video%20copy.mp4';
 
-  const handleStart = (e) => {
+  const ref = typeof window !== 'undefined' 
+    ? new URLSearchParams(window.location.search).get('ref') || '' 
+    : '';
+
+  const handleStart = async (e) => {
     e.preventDefault();
-    if (name.trim()) setStarted(true);
+    if (!name.trim()) return;
+
+    const { data } = await supabase
+      .from('viewers')
+      .insert({ name: name.trim(), ref, started_at: new Date().toISOString() })
+      .select()
+      .single();
+
+    if (data) setViewerId(data.id);
+    setStarted(true);
   };
 
-  const handleEnded = () => {
+  const handleEnded = async () => {
     setCompleted(true);
     if (document.fullscreenElement) document.exitFullscreen();
+
+    if (viewerId) {
+      await supabase
+        .from('viewers')
+        .update({ completed_at: new Date().toISOString(), progress: 100 })
+        .eq('id', viewerId);
+    }
   };
 
   useEffect(() => {
@@ -49,8 +76,11 @@ export default function Watch() {
   if (completed) {
     return (
       <div style={{background:'black',color:'white',minHeight:'100vh',display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',padding:'2rem',textAlign:'center'}}>
-        <h2 style={{fontSize:'2rem',marginBottom:'1.25rem'}}>Thanks for watching!</h2>
-        <p style={{fontSize:'1.25rem'}}>Reach out to whoever referred you and try it for yourself.</p>
+        <h2 style={{fontSize:'2rem',marginBottom:'1.5rem'}}>Thanks for watching!</h2>
+        <p style={{fontSize:'1.3rem',maxWidth:'500px',lineHeight:'1.5'}}>
+          Reach out to whoever referred you and get your FAQ's link of questions and try it out for yourself!<br />
+          You won't regret it!
+        </p>
       </div>
     );
   }
