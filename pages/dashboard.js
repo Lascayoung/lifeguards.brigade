@@ -8,6 +8,7 @@ const supabase = createClient(
 
 export default function Dashboard() {
   const [user, setUser] = useState(null);
+  const [fullName, setFullName] = useState('');
   const [isAdmin, setIsAdmin] = useState(false);
   const [activeTab, setActiveTab] = useState('home');
   const [tempLink, setTempLink] = useState('');
@@ -16,6 +17,7 @@ export default function Dashboard() {
   const [viewers, setViewers] = useState([]);
   const [error, setError] = useState('');
   const [selectedMonth, setSelectedMonth] = useState('all');
+  const [selectedMember, setSelectedMember] = useState('all');
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [passwordMessage, setPasswordMessage] = useState('');
@@ -25,6 +27,8 @@ export default function Dashboard() {
       if (!data.user) window.location.href = '/login';
       else {
         setUser(data.user);
+        const name = data.user.user_metadata?.full_name || data.user.email?.split('@')[0] || '';
+        setFullName(name.split(' ')[0]);
         const { data: member } = await supabase
           .from('members')
           .select('role')
@@ -51,7 +55,18 @@ export default function Dashboard() {
     }
   }, [activeTab]);
 
+  const myRef = user?.email?.split('@')[0] || '';
+
+  const memberOptions = [...new Set(viewers.map(v => v['Referred by'] || v.ref || v.Referred_by).filter(Boolean))].sort();
+
   const filteredViewers = viewers.filter(v => {
+    const referredBy = v['Referred by'] || v.ref || v.Referred_by || '';
+    const memberMatch = isAdmin
+      ? (selectedMember === 'all' || referredBy === selectedMember)
+      : referredBy === myRef;
+
+    if (!memberMatch) return false;
+
     if (selectedMonth === 'all') return true;
     if (!v.Started_At) return false;
     const date = new Date(v.Started_At);
@@ -67,7 +82,7 @@ export default function Dashboard() {
 
   const generateTempLink = () => {
     const token = Math.random().toString(36).substring(2, 8);
-    setTempLink(`${window.location.origin}/watch?ref=${user?.email?.split('@')[0]}&token=${token}`);
+    setTempLink(`${window.location.origin}/watch?ref=${myRef}&token=${token}`);
     setCopied(false);
   };
 
@@ -124,7 +139,8 @@ export default function Dashboard() {
         <div style={{textAlign:'center',width:'100%',maxWidth:'600px'}}>
           {activeTab === 'home' && (
             <div>
-              <h1 style={{fontSize:'1.75rem',color:'#84cc16',marginBottom:'2.5rem',lineHeight:'1.3'}}>Network Marketing Explained in 15 Min</h1>
+              <h1 style={{fontSize:'1.75rem',color:'#84cc16',marginBottom:'0.5rem'}}>Welcome {fullName}</h1>
+              <p style={{fontSize:'1.1rem',color:'#84cc16',marginBottom:'2.5rem'}}>Network Marketing Explained in 15 Min</p>
               {!tempLink ? (
                 <button onClick={generateTempLink} style={{background:'#84cc16',color:'black',padding:'16px 40px',border:'none',borderRadius:'10px',fontSize:'1.1rem',fontWeight:'600',cursor:'pointer'}}>
                   Generate 48 hr link
@@ -147,7 +163,19 @@ export default function Dashboard() {
           {activeTab === 'tracking' && (
             <div>
               <h1 style={{fontSize:'2rem',color:'#84cc16',marginBottom:'1rem'}}>Your Viewers</h1>
-              <div style={{marginBottom:'1.5rem'}}>
+              <div style={{marginBottom:'1.5rem',display:'flex',gap:'1rem',justifyContent:'center',flexWrap:'wrap'}}>
+                {isAdmin && (
+                  <select
+                    value={selectedMember}
+                    onChange={(e) => setSelectedMember(e.target.value)}
+                    style={{padding:'8px 16px',borderRadius:'6px',border:'2px solid #84cc16',background:'black',color:'white'}}
+                  >
+                    <option value="all">All Members</option>
+                    {memberOptions.map(m => (
+                      <option key={m} value={m}>{m}</option>
+                    ))}
+                  </select>
+                )}
                 <select
                   value={selectedMonth}
                   onChange={(e) => setSelectedMonth(e.target.value)}
