@@ -17,6 +17,13 @@ export default function Watch() {
 
   const videoUrl = 'https://tnhgrbernltwuvbuqycj.supabase.co/storage/v1/object/public/Videos/main-video%20copy.mp4';
 
+  const getFirstName = (fullRef) => {
+    if (!fullRef) return 'your referrer';
+    const cleaned = fullRef.replace(/[^a-zA-Z]/g, ' ').trim();
+    const first = cleaned.split(' ')[0];
+    return first.charAt(0).toUpperCase() + first.slice(1).toLowerCase();
+  };
+
   const handleStart = (e) => {
     e.preventDefault();
     if (name.trim()) {
@@ -57,11 +64,21 @@ export default function Watch() {
     }
   }, [started]);
 
+  useEffect(() => {
+    document.body.style.background = 'black';
+    document.body.style.margin = '0';
+    document.documentElement.style.background = 'black';
+    return () => {
+      document.body.style.background = '';
+      document.documentElement.style.background = '';
+    };
+  }, []);
+
   if (!started) {
     return (
       <div style={{background:'black',color:'white',minHeight:'100vh',display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',padding:'2rem',textAlign:'center'}}>
         <h1 style={{fontSize:'1.75rem',marginBottom:'0.5rem',fontWeight:'500'}}>Answering the one question everyone asks.</h1>
-        <p style={{color:'#4da6ff',fontSize:'1.1rem',marginBottom:'1.5rem'}}>Enter your name so {ref || 'we'} know you received it</p>
+        <p style={{color:'#4da6ff',fontSize:'1.1rem',marginBottom:'1.5rem'}}>Enter your name so {getFirstName(ref)} knows you received it</p>
         <form onSubmit={handleStart} style={{display:'flex',flexDirection:'column',gap:'1rem',width:'280px'}}>
           <input
             type="text"
@@ -80,50 +97,50 @@ export default function Watch() {
   }
 
   if (completed) {
-    const referrerName = ref ? ref.charAt(0).toUpperCase() + ref.slice(1) : 'your referrer';
+    const referrerName = getFirstName(ref);
     return (
-      <div style={{background:'black',color:'white',minHeight:'100vh',padding:'2.5rem 1.5rem 4rem',textAlign:'center',lineHeight:'1.65',maxWidth:'700px',margin:'0 auto'}}>
-        <h2 style={{fontSize:'1.8rem',marginBottom:'1.75rem',fontWeight:'600'}}>Thanks for watching!</h2>
+      <div style={{background:'black',color:'#4da6ff',minHeight:'100vh',padding:'2.5rem 1.5rem 4rem',textAlign:'center',lineHeight:'1.65',maxWidth:'700px',margin:'0 auto'}}>
+        <h2 style={{fontSize:'1.8rem',marginBottom:'1.75rem',fontWeight:'600',color:'white'}}>Thanks for watching!</h2>
         
-        <p style={{marginBottom:'1.5rem',fontSize:'1.05rem',color:'#ddd'}}>What it looks like to get started…</p>
+        <p style={{marginBottom:'1.5rem',fontSize:'1.05rem',color:'#4da6ff'}}>What it looks like to get started…</p>
         
-        <p style={{fontWeight:'600',fontSize:'1.15rem',margin:'1.5rem 0 0.75rem'}}>Investment — $139.00</p>
-        <p style={{margin:'0.4rem 0'}}>LIFE Accelerator — $52.00 (buy once, own forever)</p>
-        <p style={{margin:'0.4rem 0'}}>Enrollment — $24.60 (one time)</p>
-        <p style={{margin:'0.4rem 0 1.5rem'}}>Royal Starfish, first month — $62.40</p>
+        <p style={{fontWeight:'600',fontSize:'1.15rem',margin:'1.5rem 0 0.75rem',color:'white'}}>Investment — $139.00</p>
+        <p style={{margin:'0.4rem 0',color:'#4da6ff'}}>LIFE Accelerator — $52.00 (buy once, own forever)</p>
+        <p style={{margin:'0.4rem 0',color:'#4da6ff'}}>Enrollment — $24.60 (one time)</p>
+        <p style={{margin:'0.4rem 0 1.5rem',color:'#4da6ff'}}>Royal Starfish, first month — $62.40</p>
 
-        <p style={{fontWeight:'600',fontSize:'1.15rem',margin:'1.75rem 0 0.75rem'}}>What renews</p>
-        <p style={{margin:'0.4rem 0 1.5rem'}}>Royal Starfish — $62.40/mo, or $59.28 paid by e-wallet</p>
+        <p style={{fontWeight:'600',fontSize:'1.15rem',margin:'1.75rem 0 0.75rem',color:'white'}}>What renews</p>
+        <p style={{margin:'0.4rem 0 1.5rem',color:'#4da6ff'}}>Royal Starfish — $62.40/mo, or $59.28 paid by e-wallet</p>
 
-        <p style={{margin:'1.5rem 0',fontSize:'0.98rem'}}>
+        <p style={{margin:'1.5rem 0',fontSize:'0.98rem',color:'#4da6ff'}}>
           Royal Starfish Orientation Month: in your first 30 days, you get $1 back for every audio you listen to — up to $30 back.
         </p>
 
-        <p style={{margin:'1.5rem 0',fontSize:'0.98rem'}}>
+        <p style={{margin:'1.5rem 0',fontSize:'0.98rem',color:'#4da6ff'}}>
           30-day refund policy on your initial registration and all Starfish subscription products — not just your first 30 days; that's on any 30 days.
         </p>
 
-        <p style={{margin:'1.5rem 0'}}>
+        <p style={{margin:'1.5rem 0',color:'#4da6ff'}}>
           Before you pay anything, you can read the full{' '}
-          <a href="/ids.pdf" target="_blank" rel="noopener noreferrer" style={{color:'#4da6ff',textDecoration:'underline'}}>
+          <a href="/ids.pdf" target="_blank" rel="noopener noreferrer" style={{color:'white',textDecoration:'underline'}}>
             Income Disclosure Statement
           </a>
           .
         </p>
 
-        <p style={{margin:'2rem 0 1.25rem',fontWeight:'600',fontSize:'1.2rem'}}>OR</p>
+        <p style={{margin:'2rem 0 1.25rem',fontWeight:'600',fontSize:'1.2rem',color:'white'}}>OR</p>
 
-        <p style={{fontWeight:'600',fontSize:'1.1rem',marginBottom:'0.5rem'}}>Basic Starfish — $60/year</p>
-        <p style={{margin:'0.4rem 0'}}>Additional $5 back on first $100 spent each month on the platform</p>
-        <p style={{margin:'0.4rem 0 1.75rem'}}>$5 back/month for 12 months = $60 in additional cash back making it FREE just by using it!</p>
+        <p style={{fontWeight:'600',fontSize:'1.1rem',marginBottom:'0.5rem',color:'white'}}>Basic Starfish — $60/year</p>
+        <p style={{margin:'0.4rem 0',color:'#4da6ff'}}>Additional $5 back on first $100 spent each month on the platform</p>
+        <p style={{margin:'0.4rem 0 1.75rem',color:'#4da6ff'}}>$5 back/month for 12 months = $60 in additional cash back making it FREE just by using it!</p>
 
-        <p style={{margin:'2rem 0 0.75rem',fontSize:'1.05rem'}}>
+        <p style={{margin:'2rem 0 0.75rem',fontSize:'1.05rem',color:'#4da6ff'}}>
           Reach out to {referrerName} to enroll and come meet our amazing community!
         </p>
 
-        <p style={{margin:'1.75rem 0 1.25rem',fontWeight:'600',fontSize:'1.2rem'}}>OR</p>
+        <p style={{margin:'1.75rem 0 1.25rem',fontWeight:'600',fontSize:'1.2rem',color:'white'}}>OR</p>
 
-        <p style={{marginBottom:'1rem',fontSize:'1.05rem'}}>
+        <p style={{marginBottom:'1rem',fontSize:'1.05rem',color:'#4da6ff'}}>
           get with {referrerName} for the FAQ's most frequently asked questions link and meet with the leaders to learn what we are all about!
         </p>
       </div>
