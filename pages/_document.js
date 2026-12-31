@@ -20,6 +20,18 @@ export default function Document() {
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:title" content="Reverse Engineered" />
         <meta name="twitter:image" content="https://lifeguardsbrigade.com/preview.jpg?v=3" />
+
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `
+              if ('serviceWorker' in navigator) {
+                window.addEventListener('load', function() {
+                  navigator.serviceWorker.register('/sw.js');
+                });
+              }
+            `,
+          }}
+        />
       </Head>
       <body>
         <Main />
