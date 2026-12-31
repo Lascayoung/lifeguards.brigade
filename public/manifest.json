@@ -1,0 +1,21 @@
+{
+  "name": "Life Guards Brigade",
+  "short_name": "LGB",
+  "description": "Network Marketing Explained in 15 Min",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#000000",
+  "theme_color": "#84cc16",
+  "icons": [
+    {
+      "src": "/logo.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/logo.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
