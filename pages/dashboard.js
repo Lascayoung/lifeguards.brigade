@@ -34,7 +34,7 @@ export default function Dashboard() {
           .select('role')
           .eq('id', data.user.id)
           .maybeSingle();
-        if (member?.role === 'admin') setIsAdmin(true);
+        if (member && member.role === 'admin') setIsAdmin(true);
       }
     });
   }, []);
@@ -47,42 +47,35 @@ export default function Dashboard() {
         .order('Started_At', { ascending: false })
         .then(({ data, error }) => {
           if (error) setError(error.message);
-          else {
-            setViewers(data || []);
-            setError('');
-          }
+          else setViewers(data || []);
         });
     }
   }, [activeTab]);
 
   const myRef = user?.email?.split('@')[0] || '';
 
-  const memberOptions = [...new Set(viewers.map(v => v['Referred by'] || v.ref || v.Referred_by).filter(Boolean))].sort();
+  const memberOptions = [...new Set(viewers.map(v => v['Referred by'] || v.ref || '').filter(Boolean))];
 
   const filteredViewers = viewers.filter(v => {
-    const referredBy = v['Referred by'] || v.ref || v.Referred_by || '';
-    const memberMatch = isAdmin
-      ? (selectedMember === 'all' || referredBy === selectedMember)
-      : referredBy === myRef;
-
+    const referredBy = v['Referred by'] || v.ref || '';
+    const memberMatch = isAdmin ? (selectedMember === 'all' || referredBy === selectedMember) : referredBy === myRef;
     if (!memberMatch) return false;
-
     if (selectedMonth === 'all') return true;
     if (!v.Started_At) return false;
     const date = new Date(v.Started_At);
-    const monthKey = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
+    const monthKey = date.getFullYear() + '-' + String(date.getMonth() + 1).padStart(2, '0');
     return monthKey === selectedMonth;
   });
 
   const months = [...new Set(viewers.map(v => {
     if (!v.Started_At) return null;
     const d = new Date(v.Started_At);
-    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
   }).filter(Boolean))].sort().reverse();
 
   const generateTempLink = () => {
     const token = Math.random().toString(36).substring(2, 8);
-    setTempLink(`${window.location.origin}/watch?ref=${myRef}&token=${token}`);
+    setTempLink(window.location.origin + '/watch?ref=' + myRef + '&token=' + token);
     setCopied(false);
   };
 
@@ -99,17 +92,12 @@ export default function Dashboard() {
   const generateEnrollmentLink = async () => {
     const token = Math.random().toString(36).substring(2, 12);
     const expires = new Date(Date.now() + 48 * 60 * 60 * 1000).toISOString();
-
-    const { error } = await supabase
-      .from('enrollment_links')
-      .insert({ token, expires_at: expires });
-
+    const { error } = await supabase.from('enrollment_links').insert({ token, expires_at: expires });
     if (error) {
       alert('Error creating link: ' + error.message);
       return;
     }
-
-    setEnrollmentLink(`${window.location.origin}/signup?token=${token}`);
+    setEnrollmentLink(window.location.origin + '/signup?token=' + token);
   };
 
   const changePassword = async (e) => {
@@ -165,27 +153,15 @@ export default function Dashboard() {
               <h1 style={{fontSize:'2rem',color:'#84cc16',marginBottom:'1rem'}}>Your Viewers</h1>
               <div style={{marginBottom:'1.5rem',display:'flex',gap:'1rem',justifyContent:'center',flexWrap:'wrap'}}>
                 {isAdmin && (
-                  <select
-                    value={selectedMember}
-                    onChange={(e) => setSelectedMember(e.target.value)}
-                    style={{padding:'8px 16px',borderRadius:'6px',border:'2px solid #84cc16',background:'black',color:'white'}}
-                  >
+                  <select value={selectedMember} onChange={(e) => setSelectedMember(e.target.value)} style={{padding:'8px 16px',borderRadius:'6px',border:'2px solid #84cc16',background:'black',color:'white'}}>
                     <option value="all">All Members</option>
-                    {memberOptions.map(m => (
-                      <option key={m} value={m}>{m}</option>
-                    ))}
+                    {memberOptions.map(m => <option key={m} value={m}>{m}</option>)}
                   </select>
                 )}
-                <select
-                  value={selectedMonth}
-                  onChange={(e) => setSelectedMonth(e.target.value)}
-                  style={{padding:'8px 16px',borderRadius:'6px',border:'2px solid #84cc16',background:'black',color:'white'}}
-                >
+                <select value={selectedMonth} onChange={(e) => setSelectedMonth(e.target.value)} style={{padding:'8px 16px',borderRadius:'6px',border:'2px solid #84cc16',background:'black',color:'white'}}>
                   <option value="all">All</option>
                   {months.map(m => (
-                    <option key={m} value={m}>
-                      {new Date(m + '-01').toLocaleString('default', { month: 'long', year: 'numeric' })}
-                    </option>
+                    <option key={m} value={m}>{new Date(m + '-01').toLocaleString('default', { month: 'long', year: 'numeric' })}</option>
                   ))}
                 </select>
               </div>
@@ -197,12 +173,8 @@ export default function Dashboard() {
                   {filteredViewers.map(v => (
                     <div key={v.id} style={{background:'#111',padding:'1rem',borderRadius:'8px',marginBottom:'0.75rem'}}>
                       <p style={{fontWeight:'600',color:'#84cc16'}}>{v.Name || v.name}</p>
-                      <p style={{fontSize:'0.85rem',color:'#aaa'}}>
-                        Started: {v.Started_At ? new Date(v.Started_At).toLocaleString() : '—'}
-                      </p>
-                      <p style={{fontSize:'0.85rem',color:'#aaa'}}>
-                        Finished: {v.Completed_At ? new Date(v.Completed_At).toLocaleString() : 'Still watching'}
-                      </p>
+                      <p style={{fontSize:'0.85rem',color:'#aaa'}}>Started: {v.Started_At ? new Date(v.Started_At).toLocaleString() : '—'}</p>
+                      <p style={{fontSize:'0.85rem',color:'#aaa'}}>Finished: {v.Completed_At ? new Date(v.Completed_At).toLocaleString() : 'Still watching'}</p>
                       <p style={{fontSize:'0.85rem',color:'#aaa'}}>Progress: {v.Progress || 0}%</p>
                     </div>
                   ))}
@@ -214,7 +186,6 @@ export default function Dashboard() {
           {activeTab === 'settings' && (
             <div>
               <h1 style={{fontSize:'2rem',color:'#84cc16',marginBottom:'1.5rem'}}>Settings</h1>
-
               {isAdmin && (
                 <div style={{marginBottom:'2rem',background:'#111',padding:'1.5rem',borderRadius:'10px'}}>
                   <p style={{marginBottom:'0.75rem'}}>Enrollment link (48 hrs):</p>
@@ -225,42 +196,17 @@ export default function Dashboard() {
                   ) : (
                     <div>
                       <p style={{color:'#84cc16',wordBreak:'break-all',fontSize:'0.9rem',marginBottom:'1rem'}}>{enrollmentLink}</p>
-                      <button
-                        onClick={() => {
-                          navigator.clipboard.writeText(enrollmentLink);
-                          alert('Enrollment link copied!');
-                        }}
-                        style={{background:'#84cc16',color:'black',padding:'8px 20px',border:'none',borderRadius:'6px',cursor:'pointer'}}
-                      >
+                      <button onClick={() => { navigator.clipboard.writeText(enrollmentLink); alert('Enrollment link copied!'); }} style={{background:'#84cc16',color:'black',padding:'8px 20px',border:'none',borderRadius:'6px',cursor:'pointer'}}>
                         Copy Link
                       </button>
                     </div>
                   )}
                 </div>
               )}
-
               <form onSubmit={changePassword} style={{display:'flex',flexDirection:'column',gap:'0.75rem'}}>
-                <input
-                  type="password"
-                  placeholder="Current password"
-                  value={currentPassword}
-                  onChange={(e) => setCurrentPassword(e.target.value)}
-                  autoComplete="current-password"
-                  style={{padding:'12px',borderRadius:'6px',border:'2px solid #84cc16',background:'black',color:'white'}}
-                  required
-                />
-                <input
-                  type="password"
-                  placeholder="New password"
-                  value={newPassword}
-                  onChange={(e) => setNewPassword(e.target.value)}
-                  autoComplete="new-password"
-                  style={{padding:'12px',borderRadius:'6px',border:'2px solid #84cc16',background:'black',color:'white'}}
-                  required
-                />
-                <button type="submit" style={{background:'#84cc16',color:'black',padding:'12px',border:'none',borderRadius:'6px',fontWeight:'600',cursor:'pointer'}}>
-                  Update Password
-                </button>
+                <input type="password" placeholder="Current password" value={currentPassword} onChange={(e) => setCurrentPassword(e.target.value)} autoComplete="current-password" style={{padding:'12px',borderRadius:'6px',border:'2px solid #84cc16',background:'black',color:'white'}} required />
+                <input type="password" placeholder="New password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} autoComplete="new-password" style={{padding:'12px',borderRadius:'6px',border:'2px solid #84cc16',background:'black',color:'white'}} required />
+                <button type="submit" style={{background:'#84cc16',color:'black',padding:'12px',border:'none',borderRadius:'6px',fontWeight:'600',cursor:'pointer'}}>Update Password</button>
               </form>
               {passwordMessage && <p style={{marginTop:'1rem',color: passwordMessage.includes('updated') ? '#84cc16' : 'red'}}>{passwordMessage}</p>}
             </div>
