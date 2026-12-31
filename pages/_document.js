@@ -13,13 +13,13 @@ export default function Document() {
 
         <meta property="og:title" content="Reverse Engineered" />
         <meta property="og:description" content="Watch this 15 minute video" />
-        <meta property="og:image" content="https://lifeguardsbrigade.com/preview.jpg" />
+        <meta property="og:image" content="https://lifeguardsbrigade.com/preview.jpg?v=3" />
         <meta property="og:image:width" content="1200" />
         <meta property="og:image:height" content="630" />
         <meta property="og:type" content="website" />
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:title" content="Reverse Engineered" />
-        <meta name="twitter:image" content="https://lifeguardsbrigade.com/preview.jpg" />
+        <meta name="twitter:image" content="https://lifeguardsbrigade.com/preview.jpg?v=3" />
       </Head>
       <body>
         <Main />
