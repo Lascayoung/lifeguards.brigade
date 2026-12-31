@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { createClient } from '@supabase/supabase-js';
 
 const supabase = createClient(
@@ -11,20 +11,66 @@ export default function Signup() {
   const [password, setPassword] = useState('');
   const [fullName, setFullName] = useState('');
   const [message, setMessage] = useState('');
+  const [valid, setValid] = useState(false);
+  const [checking, setChecking] = useState(true);
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const token = params.get('token');
+    if (!token) {
+      setMessage('Invalid or expired link.');
+      setChecking(false);
+      return;
+    }
+
+    supabase
+      .from('enrollment_links')
+      .select('*')
+      .eq('token', token)
+      .eq('used', false)
+      .gt('expires_at', new Date().toISOString())
+      .maybeSingle()
+      .then(({ data }) => {
+        if (data) setValid(true);
+        else setMessage('This enrollment link is invalid or has expired.');
+        setChecking(false);
+      });
+  }, []);
 
   const handleSignup = async (e) => {
     e.preventDefault();
+    const params = new URLSearchParams(window.location.search);
+    const token = params.get('token');
+
     const { error } = await supabase.auth.signUp({
       email,
       password,
-      options: {
-        data: { full_name: fullName }
-      }
+      options: { data: { full_name: fullName } }
     });
 
-    if (error) setMessage(error.message);
-    else setMessage('Account created! You can now log in.');
+    if (error) {
+      setMessage(error.message);
+      return;
+    }
+
+    // Mark the link as used
+    await supabase
+      .from('enrollment_links')
+      .update({ used: true })
+      .eq('token', token);
+
+    setMessage('Account created! You can now log in.');
   };
+
+  if (checking) return <div style={{background:'black',minHeight:'100vh'}} />;
+
+  if (!valid) {
+    return (
+      <div style={{background:'black',color:'white',minHeight:'100vh',display:'flex',alignItems:'center',justifyContent:'center',textAlign:'center',padding:'2rem'}}>
+        <p style={{color:'#84cc16',fontSize:'1.25rem'}}>{message}</p>
+      </div>
+    );
+  }
 
   return (
     <div style={{background:'black',color:'white',minHeight:'100vh',display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',padding:'2rem'}}>
