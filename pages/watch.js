@@ -19,9 +19,12 @@ export default function Watch() {
 
   const getFirstName = (fullRef) => {
     if (!fullRef) return 'your referrer';
-    const cleaned = fullRef.replace(/[^a-zA-Z]/g, ' ').trim();
-    const first = cleaned.split(' ')[0];
-    return first.charAt(0).toUpperCase() + first.slice(1).toLowerCase();
+    if (fullRef.includes(' ')) {
+      const first = fullRef.trim().split(' ')[0];
+      return first.charAt(0).toUpperCase() + first.slice(1).toLowerCase();
+    }
+    const cleaned = fullRef.replace(/[^a-zA-Z]/g, '');
+    return cleaned.charAt(0).toUpperCase() + cleaned.slice(1).toLowerCase();
   };
 
   const handleStart = (e) => {
