@@ -11,6 +11,7 @@ export default function Dashboard() {
   const [activeTab, setActiveTab] = useState('home');
   const [tempLink, setTempLink] = useState('');
   const [copied, setCopied] = useState(false);
+  const [viewers, setViewers] = useState([]);
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [passwordMessage, setPasswordMessage] = useState('');
@@ -21,6 +22,18 @@ export default function Dashboard() {
       else setUser(data.user);
     });
   }, []);
+
+  useEffect(() => {
+    if (user && activeTab === 'tracking') {
+      const ref = user.email?.split('@')[0];
+      supabase
+        .from('Viewers')
+        .select('*')
+        .eq('Referred by', ref)
+        .order('Started_At', { ascending: false })
+        .then(({ data }) => setViewers(data || []));
+    }
+  }, [user, activeTab]);
 
   const generateTempLink = () => {
     const token = Math.random().toString(36).substring(2, 8);
@@ -57,7 +70,7 @@ export default function Dashboard() {
   return (
     <div style={{background:'black',color:'white',minHeight:'100vh',display:'flex',flexDirection:'column'}}>
       <div style={{flex:1,display:'flex',alignItems:'center',justifyContent:'center',padding:'2rem'}}>
-        <div style={{textAlign:'center',width:'100%',maxWidth:'500px'}}>
+        <div style={{textAlign:'center',width:'100%',maxWidth:'600px'}}>
           {activeTab === 'home' && (
             <div>
               <h1 style={{fontSize:'1.75rem',color:'#84cc16',marginBottom:'2.5rem',lineHeight:'1.3'}}>Network Marketing Explained in 15 Min</h1>
@@ -79,8 +92,25 @@ export default function Dashboard() {
 
           {activeTab === 'tracking' && (
             <div>
-              <h1 style={{fontSize:'2rem',color:'#84cc16',marginBottom:'1rem'}}>Tracking</h1>
-              <p style={{color:'#888'}}>No active viewers yet. Share your link to start tracking.</p>
+              <h1 style={{fontSize:'2rem',color:'#84cc16',marginBottom:'1.5rem'}}>Your Viewers</h1>
+              {viewers.length === 0 ? (
+                <p style={{color:'#888'}}>No viewers yet. Share your link to start tracking.</p>
+              ) : (
+                <div style={{textAlign:'left'}}>
+                  {viewers.map(v => (
+                    <div key={v.id} style={{background:'#111',padding:'1rem',borderRadius:'8px',marginBottom:'0.75rem'}}>
+                      <p style={{fontWeight:'600',color:'#84cc16'}}>{v.Name}</p>
+                      <p style={{fontSize:'0.85rem',color:'#aaa'}}>
+                        Started: {v.Started_At ? new Date(v.Started_At).toLocaleString() : '—'}
+                      </p>
+                      <p style={{fontSize:'0.85rem',color:'#aaa'}}>
+                        Finished: {v.Completed_At ? new Date(v.Completed_At).toLocaleString() : 'Still watching'}
+                      </p>
+                      <p style={{fontSize:'0.85rem',color:'#aaa'}}>Progress: {v.Progress || 0}%</p>
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
           )}
 
@@ -117,17 +147,13 @@ export default function Dashboard() {
       </div>
 
       <div style={{display:'flex',justifyContent:'center',alignItems:'center',height:'70px',borderTop:'1px solid #222',background:'#111',gap:'3rem'}}>
-        <div onClick={() => setActiveTab('home')} title="Home" style={{color: activeTab === 'home' ? '#84cc16' : '#666',fontSize:'1.8rem',cursor:'pointer'}}>
-          ⌂
-        </div>
+        <div onClick={() => setActiveTab('home')} title="Home" style={{color: activeTab === 'home' ? '#84cc16' : '#666',fontSize:'1.8rem',cursor:'pointer'}}>⌂</div>
         <div onClick={() => setActiveTab('tracking')} title="Tracking" style={{cursor:'pointer',display:'flex',alignItems:'flex-end',gap:'3px',height:'24px'}}>
           <div style={{width:'5px',height:'10px',background: activeTab === 'tracking' ? '#84cc16' : '#444',borderRadius:'1px'}}></div>
           <div style={{width:'5px',height:'16px',background: activeTab === 'tracking' ? '#84cc16' : '#444',borderRadius:'1px'}}></div>
           <div style={{width:'5px',height:'22px',background: activeTab === 'tracking' ? '#84cc16' : '#444',borderRadius:'1px'}}></div>
         </div>
-        <div onClick={() => setActiveTab('settings')} title="Settings" style={{color: activeTab === 'settings' ? '#84cc16' : '#666',fontSize:'1.8rem',cursor:'pointer'}}>
-          ⚙
-        </div>
+        <div onClick={() => setActiveTab('settings')} title="Settings" style={{color: activeTab === 'settings' ? '#84cc16' : '#666',fontSize:'1.8rem',cursor:'pointer'}}>⚙</div>
       </div>
     </div>
   );
