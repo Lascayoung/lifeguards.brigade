@@ -27,10 +27,10 @@ export default function Dashboard() {
         setUser(data.user);
         const { data: member } = await supabase
           .from('members')
-          .select('role')
+          .select('Role')
           .eq('id', data.user.id)
           .maybeSingle();
-        if (member?.role === 'admin') setIsAdmin(true);
+        if (member?.Role === 'admin') setIsAdmin(true);
       }
     });
   }, []);
