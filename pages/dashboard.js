@@ -24,16 +24,17 @@ export default function Dashboard() {
   }, []);
 
   useEffect(() => {
-    if (user && activeTab === 'tracking') {
-      const ref = user.email?.split('@')[0];
+    if (activeTab === 'tracking') {
       supabase
         .from('Viewers')
         .select('*')
-        .eq('Referred by', ref)
         .order('Started_At', { ascending: false })
-        .then(({ data }) => setViewers(data || []));
+        .then(({ data, error }) => {
+          console.log('Viewers data:', data, error);
+          setViewers(data || []);
+        });
     }
-  }, [user, activeTab]);
+  }, [activeTab]);
 
   const generateTempLink = () => {
     const token = Math.random().toString(36).substring(2, 8);
@@ -99,7 +100,7 @@ export default function Dashboard() {
                 <div style={{textAlign:'left'}}>
                   {viewers.map(v => (
                     <div key={v.id} style={{background:'#111',padding:'1rem',borderRadius:'8px',marginBottom:'0.75rem'}}>
-                      <p style={{fontWeight:'600',color:'#84cc16'}}>{v.Name}</p>
+                      <p style={{fontWeight:'600',color:'#84cc16'}}>{v.Name || v.name}</p>
                       <p style={{fontSize:'0.85rem',color:'#aaa'}}>
                         Started: {v.Started_At ? new Date(v.Started_At).toLocaleString() : '—'}
                       </p>
