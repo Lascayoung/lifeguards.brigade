@@ -30,6 +30,7 @@ export default function Dashboard() {
           .select('role')
           .eq('id', data.user.id)
           .maybeSingle();
+        console.log('Member role check:', member);
         if (member?.role === 'admin') setIsAdmin(true);
       }
     });
@@ -120,7 +121,7 @@ export default function Dashboard() {
 
   return (
     <div style={{background:'black',color:'white',minHeight:'100vh',display:'flex',flexDirection:'column'}}>
-      <div style={{flex:1,overflowY:'auto',padding:'2rem',paddingBottom:'90px'}}>
+      <div style={{flex:1,overflowY:'auto',padding:'3rem 2rem 90px 2rem'}}>
         <div style={{textAlign:'center',width:'100%',maxWidth:'600px',margin:'0 auto'}}>
           {activeTab === 'home' && (
             <div>
@@ -153,7 +154,7 @@ export default function Dashboard() {
                   onChange={(e) => setSelectedMonth(e.target.value)}
                   style={{padding:'8px 16px',borderRadius:'6px',border:'2px solid #84cc16',background:'black',color:'white'}}
                 >
-                  <option value="all">All Time</option>
+                  <option value="all">All</option>
                   {months.map(m => (
                     <option key={m} value={m}>
                       {new Date(m + '-01').toLocaleString('default', { month: 'long', year: 'numeric' })}
@@ -209,6 +210,10 @@ export default function Dashboard() {
                     </div>
                   )}
                 </div>
+              )}
+
+              {!isAdmin && (
+                <p style={{color:'#888',marginBottom:'1.5rem'}}>Admin tools are only visible to admin accounts.</p>
               )}
 
               <form onSubmit={changePassword} style={{display:'flex',flexDirection:'column',gap:'0.75rem'}}>
