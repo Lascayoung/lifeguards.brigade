@@ -120,7 +120,7 @@ export default function Dashboard() {
 
   return (
     <div style={{background:'black',color:'white',minHeight:'100vh',display:'flex',flexDirection:'column'}}>
-      <div style={{flex:1,display:'flex',alignItems:'center',justifyContent:'center',padding:'2rem',paddingBottom:'90px'}}>
+      <div style={{flex:1,display:'flex',alignItems:'center',justifyContent:'center',padding:'2rem 2rem 90px 2rem'}}>
         <div style={{textAlign:'center',width:'100%',maxWidth:'600px'}}>
           {activeTab === 'home' && (
             <div>
