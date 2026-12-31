@@ -10,6 +10,15 @@ export default function Document() {
         <meta name="apple-mobile-web-app-status-bar-style" content="black" />
         <meta name="apple-mobile-web-app-title" content="Life Guards Brigade" />
         <link rel="apple-touch-icon" href="/logo.png" />
+
+        <meta property="og:title" content="What nobody shared with you until now..." />
+        <meta property="og:description" content="Watch this 15 minute video" />
+        <meta property="og:image" content="https://lifeguardsbrigade.com/preview.jpg" />
+        <meta property="og:image:width" content="1200" />
+        <meta property="og:image:height" content="630" />
+        <meta property="og:type" content="website" />
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:image" content="https://lifeguardsbrigade.com/preview.jpg" />
       </Head>
       <body>
         <Main />
