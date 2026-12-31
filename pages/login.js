@@ -21,65 +21,60 @@ export default function Login() {
 
   const handleReset = async (e) => {
     e.preventDefault();
-    const { error } = await supabase.auth.resetPasswordForEmail(email, {
-      redirectTo: window.location.origin + '/login'
-    });
+    const { error } = await supabase.auth.resetPasswordForEmail(email);
     if (error) setMessage(error.message);
-    else setMessage('Password reset email sent!');
+    else setMessage('Password reset email sent.');
   };
 
   return (
-    <div style={{background:'black',color:'white',minHeight:'100vh',display:'flex',alignItems:'center',justifyContent:'center',flexDirection:'column'}}>
-      <img src="/logo.png" alt="Logo" style={{width:'8rem',marginBottom:'2rem'}} />
-      <h2 style={{marginBottom:'1.5rem'}}>{resetMode ? 'Reset Password' : 'Member Login'}</h2>
-      
+    <div style={{background:'black',color:'white',minHeight:'100vh',display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',padding:'2rem'}}>
+      <h1 style={{fontSize:'2rem',color:'#84cc16',marginBottom:'1.5rem'}}>Member Login</h1>
       {!resetMode ? (
-        <form onSubmit={handleLogin} style={{display:'flex',flexDirection:'column',gap:'1rem',width:'300px'}}>
-          <input 
-            type="email" 
-            placeholder="Email" 
-            value={email} 
+        <form onSubmit={handleLogin} style={{display:'flex',flexDirection:'column',gap:'1rem',width:'280px'}}>
+          <input
+            type="email"
+            placeholder="Email"
+            value={email}
             onChange={(e) => setEmail(e.target.value)}
             autoComplete="email"
             style={{padding:'12px',borderRadius:'6px',border:'2px solid #84cc16',background:'black',color:'white'}}
             required
           />
-          <input 
-            type="password" 
-            placeholder="Password" 
-            value={password} 
+          <input
+            type="password"
+            placeholder="Password"
+            value={password}
             onChange={(e) => setPassword(e.target.value)}
             autoComplete="current-password"
             style={{padding:'12px',borderRadius:'6px',border:'2px solid #84cc16',background:'black',color:'white'}}
             required
           />
           <button type="submit" style={{background:'#84cc16',color:'black',padding:'12px',border:'none',borderRadius:'6px',fontWeight:'600',cursor:'pointer'}}>
-            Sign In
-          </button>
-          <button type="button" onClick={() => setResetMode(true)} style={{background:'transparent',color:'#84cc16',border:'none',cursor:'pointer',marginTop:'0.5rem'}}>
-            Forgot password?
+            Log In
           </button>
         </form>
       ) : (
-        <form onSubmit={handleReset} style={{display:'flex',flexDirection:'column',gap:'1rem',width:'300px'}}>
-          <input 
-            type="email" 
-            placeholder="Your email" 
-            value={email} 
+        <form onSubmit={handleReset} style={{display:'flex',flexDirection:'column',gap:'1rem',width:'280px'}}>
+          <input
+            type="email"
+            placeholder="Email"
+            value={email}
             onChange={(e) => setEmail(e.target.value)}
-            autoComplete="email"
             style={{padding:'12px',borderRadius:'6px',border:'2px solid #84cc16',background:'black',color:'white'}}
             required
           />
           <button type="submit" style={{background:'#84cc16',color:'black',padding:'12px',border:'none',borderRadius:'6px',fontWeight:'600',cursor:'pointer'}}>
             Send Reset Email
           </button>
-          <button type="button" onClick={() => setResetMode(false)} style={{background:'transparent',color:'#84cc16',border:'none',cursor:'pointer'}}>
-            Back to Login
-          </button>
         </form>
       )}
-      {message && <p style={{color: message.includes('sent') ? '#84cc16' : 'red',marginTop:'1rem'}}>{message}</p>}
+      {message && <p style={{marginTop:'1rem',color:'#84cc16'}}>{message}</p>}
+      <button
+        onClick={() => setResetMode(!resetMode)}
+        style={{marginTop:'1.5rem',background:'none',border:'none',color:'#84cc16',cursor:'pointer'}}
+      >
+        {resetMode ? 'Back to login' : 'Forgot password?'}
+      </button>
     </div>
   );
 }
