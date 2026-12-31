@@ -99,49 +99,10 @@ export default function Watch() {
   if (completed) {
     const referrerName = getFirstName(ref);
     return (
-      <div style={{background:'black',color:'#4da6ff',minHeight:'100vh',padding:'2.5rem 1.5rem 4rem',textAlign:'center',lineHeight:'1.65',maxWidth:'700px',margin:'0 auto'}}>
-        <h2 style={{fontSize:'1.8rem',marginBottom:'1.75rem',fontWeight:'600',color:'white'}}>Thanks for watching!</h2>
-        
-        <p style={{marginBottom:'1.5rem',fontSize:'1.05rem',color:'#4da6ff'}}>What it looks like to get started…</p>
-        
-        <p style={{fontWeight:'600',fontSize:'1.15rem',margin:'1.5rem 0 0.75rem',color:'white'}}>Investment — $139.00</p>
-        <p style={{margin:'0.4rem 0',color:'#4da6ff'}}>LIFE Accelerator — $52.00 (buy once, own forever)</p>
-        <p style={{margin:'0.4rem 0',color:'#4da6ff'}}>Enrollment — $24.60 (one time)</p>
-        <p style={{margin:'0.4rem 0 1.5rem',color:'#4da6ff'}}>Royal Starfish, first month — $62.40</p>
-
-        <p style={{fontWeight:'600',fontSize:'1.15rem',margin:'1.75rem 0 0.75rem',color:'white'}}>What renews</p>
-        <p style={{margin:'0.4rem 0 1.5rem',color:'#4da6ff'}}>Royal Starfish — $62.40/mo, or $59.28 paid by e-wallet</p>
-
-        <p style={{margin:'1.5rem 0',fontSize:'0.98rem',color:'#4da6ff'}}>
-          Royal Starfish Orientation Month: in your first 30 days, you get $1 back for every audio you listen to — up to $30 back.
-        </p>
-
-        <p style={{margin:'1.5rem 0',fontSize:'0.98rem',color:'#4da6ff'}}>
-          30-day refund policy on your initial registration and all Starfish subscription products — not just your first 30 days; that's on any 30 days.
-        </p>
-
-        <p style={{margin:'1.5rem 0',color:'#4da6ff'}}>
-          Before you pay anything, you can read the full{' '}
-          <a href="/ids.pdf" target="_blank" rel="noopener noreferrer" style={{color:'white',textDecoration:'underline'}}>
-            Income Disclosure Statement
-          </a>
-          .
-        </p>
-
-        <p style={{margin:'2rem 0 1.25rem',fontWeight:'600',fontSize:'1.2rem',color:'white'}}>OR</p>
-
-        <p style={{fontWeight:'600',fontSize:'1.1rem',marginBottom:'0.5rem',color:'white'}}>Basic Starfish — $60/year</p>
-        <p style={{margin:'0.4rem 0',color:'#4da6ff'}}>Additional $5 back on first $100 spent each month on the platform</p>
-        <p style={{margin:'0.4rem 0 1.75rem',color:'#4da6ff'}}>$5 back/month for 12 months = $60 in additional cash back making it FREE just by using it!</p>
-
-        <p style={{margin:'2rem 0 0.75rem',fontSize:'1.05rem',color:'#4da6ff'}}>
-          Reach out to {referrerName} to enroll and come meet our amazing community!
-        </p>
-
-        <p style={{margin:'1.75rem 0 1.25rem',fontWeight:'600',fontSize:'1.2rem',color:'white'}}>OR</p>
-
-        <p style={{marginBottom:'1rem',fontSize:'1.05rem',color:'#4da6ff'}}>
-          get with {referrerName} for the FAQ's most frequently asked questions link and meet with the leaders to learn what we are all about!
+      <div style={{background:'black',minHeight:'100vh',display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',padding:'2rem',textAlign:'center'}}>
+        <h2 style={{fontSize:'2.2rem',marginBottom:'1.5rem',fontWeight:'600',color:'#4da6ff'}}>Thanks for Watching!</h2>
+        <p style={{fontSize:'1.2rem',color:'#4da6ff',maxWidth:'520px',lineHeight:'1.65'}}>
+          Reach out to {referrerName} for the FAQ's link and get your questions answered. Come meet the Leaders and community at our next local event to learn more and get started with the wealth thinking challenge!
         </p>
       </div>
     );
