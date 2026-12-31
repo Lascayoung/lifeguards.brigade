@@ -12,6 +12,7 @@ export default function Dashboard() {
   const [activeTab, setActiveTab] = useState('home');
   const [tempLink, setTempLink] = useState('');
   const [copied, setCopied] = useState(false);
+  const [enrollmentLink, setEnrollmentLink] = useState('');
   const [viewers, setViewers] = useState([]);
   const [error, setError] = useState('');
   const [currentPassword, setCurrentPassword] = useState('');
@@ -23,7 +24,6 @@ export default function Dashboard() {
       if (!data.user) window.location.href = '/login';
       else {
         setUser(data.user);
-        // Check if admin
         const { data: member } = await supabase
           .from('members')
           .select('role')
@@ -41,9 +41,8 @@ export default function Dashboard() {
         .select('*')
         .order('Started_At', { ascending: false })
         .then(({ data, error }) => {
-          if (error) {
-            setError(error.message);
-          } else {
+          if (error) setError(error.message);
+          else {
             setViewers(data || []);
             setError('');
           }
@@ -67,6 +66,22 @@ export default function Dashboard() {
     setCopied(false);
   };
 
+  const generateEnrollmentLink = async () => {
+    const token = Math.random().toString(36).substring(2, 12);
+    const expires = new Date(Date.now() + 48 * 60 * 60 * 1000).toISOString();
+
+    const { error } = await supabase
+      .from('enrollment_links')
+      .insert({ token, expires_at: expires });
+
+    if (error) {
+      alert('Error creating link');
+      return;
+    }
+
+    setEnrollmentLink(`${window.location.origin}/signup?token=${token}`);
+  };
+
   const changePassword = async (e) => {
     e.preventDefault();
     const { error: signInError } = await supabase.auth.signInWithPassword({
@@ -85,8 +100,6 @@ export default function Dashboard() {
       setCurrentPassword('');
     }
   };
-
-  const signupLink = typeof window !== 'undefined' ? `${window.location.origin}/signup` : '';
 
   if (!user) return <div style={{background:'black',minHeight:'100vh'}} />;
 
@@ -147,17 +160,25 @@ export default function Dashboard() {
 
               {isAdmin && (
                 <div style={{marginBottom:'2rem',background:'#111',padding:'1.5rem',borderRadius:'10px'}}>
-                  <p style={{marginBottom:'0.75rem'}}>Invite new member:</p>
-                  <p style={{color:'#84cc16',wordBreak:'break-all',fontSize:'0.9rem',marginBottom:'1rem'}}>{signupLink}</p>
-                  <button
-                    onClick={() => {
-                      navigator.clipboard.writeText(signupLink);
-                      alert('Signup link copied!');
-                    }}
-                    style={{background:'#84cc16',color:'black',padding:'8px 20px',border:'none',borderRadius:'6px',cursor:'pointer'}}
-                  >
-                    Copy Signup Link
-                  </button>
+                  <p style={{marginBottom:'0.75rem'}}>Enrollment link (48 hrs):</p>
+                  {!enrollmentLink ? (
+                    <button onClick={generateEnrollmentLink} style={{background:'#84cc16',color:'black',padding:'10px 24px',border:'none',borderRadius:'6px',cursor:'pointer',fontWeight:'600'}}>
+                      Generate Enrollment Link
+                    </button>
+                  ) : (
+                    <div>
+                      <p style={{color:'#84cc16',wordBreak:'break-all',fontSize:'0.9rem',marginBottom:'1rem'}}>{enrollmentLink}</p>
+                      <button
+                        onClick={() => {
+                          navigator.clipboard.writeText(enrollmentLink);
+                          alert('Enrollment link copied!');
+                        }}
+                        style={{background:'#84cc16',color:'black',padding:'8px 20px',border:'none',borderRadius:'6px',cursor:'pointer'}}
+                      >
+                        Copy Link
+                      </button>
+                    </div>
+                  )}
                 </div>
               )}
 
