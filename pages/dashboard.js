@@ -12,6 +12,7 @@ export default function Dashboard() {
   const [tempLink, setTempLink] = useState('');
   const [copied, setCopied] = useState(false);
   const [viewers, setViewers] = useState([]);
+  const [error, setError] = useState('');
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [passwordMessage, setPasswordMessage] = useState('');
@@ -30,8 +31,13 @@ export default function Dashboard() {
         .select('*')
         .order('Started_At', { ascending: false })
         .then(({ data, error }) => {
-          console.log('Viewers data:', data, error);
-          setViewers(data || []);
+          if (error) {
+            setError(error.message);
+            console.error('Supabase error:', error);
+          } else {
+            setViewers(data || []);
+            setError('');
+          }
         });
     }
   }, [activeTab]);
@@ -45,6 +51,11 @@ export default function Dashboard() {
   const copyLink = () => {
     navigator.clipboard.writeText(tempLink);
     setCopied(true);
+  };
+
+  const refreshLink = () => {
+    setTempLink('');
+    setCopied(false);
   };
 
   const changePassword = async (e) => {
@@ -85,6 +96,9 @@ export default function Dashboard() {
                     {copied ? 'Copied!' : 'Copy Link'}
                   </button>
                   <p style={{marginTop:'1rem',color:'#84cc16',wordBreak:'break-all',fontSize:'0.9rem'}}>{tempLink}</p>
+                  <button onClick={refreshLink} style={{marginTop:'1rem',background:'#333',color:'white',padding:'10px 24px',border:'1px solid #84cc16',borderRadius:'8px',cursor:'pointer'}}>
+                    Refresh Link
+                  </button>
                   <p style={{marginTop:'1rem',fontSize:'0.85rem',color:'#888'}}>Link expires 48 hrs after generated</p>
                 </div>
               )}
@@ -94,7 +108,8 @@ export default function Dashboard() {
           {activeTab === 'tracking' && (
             <div>
               <h1 style={{fontSize:'2rem',color:'#84cc16',marginBottom:'1.5rem'}}>Your Viewers</h1>
-              {viewers.length === 0 ? (
+              {error && <p style={{color:'red',marginBottom:'1rem'}}>Error: {error}</p>}
+              {viewers.length === 0 && !error ? (
                 <p style={{color:'#888'}}>No viewers yet. Share your link to start tracking.</p>
               ) : (
                 <div style={{textAlign:'left'}}>
