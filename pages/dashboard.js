@@ -15,6 +15,7 @@ export default function Dashboard() {
   const [enrollmentLink, setEnrollmentLink] = useState('');
   const [viewers, setViewers] = useState([]);
   const [error, setError] = useState('');
+  const [selectedMonth, setSelectedMonth] = useState('all');
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [passwordMessage, setPasswordMessage] = useState('');
@@ -50,6 +51,20 @@ export default function Dashboard() {
     }
   }, [activeTab]);
 
+  const filteredViewers = viewers.filter(v => {
+    if (selectedMonth === 'all') return true;
+    if (!v.Started_At) return false;
+    const date = new Date(v.Started_At);
+    const monthKey = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
+    return monthKey === selectedMonth;
+  });
+
+  const months = [...new Set(viewers.map(v => {
+    if (!v.Started_At) return null;
+    const d = new Date(v.Started_At);
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+  }).filter(Boolean))].sort().reverse();
+
   const generateTempLink = () => {
     const token = Math.random().toString(36).substring(2, 8);
     setTempLink(`${window.location.origin}/watch?ref=${user?.email?.split('@')[0]}&token=${token}`);
@@ -75,7 +90,7 @@ export default function Dashboard() {
       .insert({ token, expires_at: expires });
 
     if (error) {
-      alert('Error creating link');
+      alert('Error creating link: ' + error.message);
       return;
     }
 
@@ -105,8 +120,8 @@ export default function Dashboard() {
 
   return (
     <div style={{background:'black',color:'white',minHeight:'100vh',display:'flex',flexDirection:'column'}}>
-      <div style={{flex:1,display:'flex',alignItems:'center',justifyContent:'center',padding:'2rem'}}>
-        <div style={{textAlign:'center',width:'100%',maxWidth:'600px'}}>
+      <div style={{flex:1,overflowY:'auto',padding:'2rem',paddingBottom:'90px'}}>
+        <div style={{textAlign:'center',width:'100%',maxWidth:'600px',margin:'0 auto'}}>
           {activeTab === 'home' && (
             <div>
               <h1 style={{fontSize:'1.75rem',color:'#84cc16',marginBottom:'2.5rem',lineHeight:'1.3'}}>Network Marketing Explained in 15 Min</h1>
@@ -131,13 +146,27 @@ export default function Dashboard() {
 
           {activeTab === 'tracking' && (
             <div>
-              <h1 style={{fontSize:'2rem',color:'#84cc16',marginBottom:'1.5rem'}}>Your Viewers</h1>
+              <h1 style={{fontSize:'2rem',color:'#84cc16',marginBottom:'1rem'}}>Your Viewers</h1>
+              <div style={{marginBottom:'1.5rem'}}>
+                <select
+                  value={selectedMonth}
+                  onChange={(e) => setSelectedMonth(e.target.value)}
+                  style={{padding:'8px 16px',borderRadius:'6px',border:'2px solid #84cc16',background:'black',color:'white'}}
+                >
+                  <option value="all">All Time</option>
+                  {months.map(m => (
+                    <option key={m} value={m}>
+                      {new Date(m + '-01').toLocaleString('default', { month: 'long', year: 'numeric' })}
+                    </option>
+                  ))}
+                </select>
+              </div>
               {error && <p style={{color:'red',marginBottom:'1rem'}}>Error: {error}</p>}
-              {viewers.length === 0 && !error ? (
-                <p style={{color:'#888'}}>No viewers yet. Share your link to start tracking.</p>
+              {filteredViewers.length === 0 && !error ? (
+                <p style={{color:'#888'}}>No viewers for this period.</p>
               ) : (
                 <div style={{textAlign:'left'}}>
-                  {viewers.map(v => (
+                  {filteredViewers.map(v => (
                     <div key={v.id} style={{background:'#111',padding:'1rem',borderRadius:'8px',marginBottom:'0.75rem'}}>
                       <p style={{fontWeight:'600',color:'#84cc16'}}>{v.Name || v.name}</p>
                       <p style={{fontSize:'0.85rem',color:'#aaa'}}>
@@ -211,7 +240,7 @@ export default function Dashboard() {
         </div>
       </div>
 
-      <div style={{display:'flex',justifyContent:'center',alignItems:'center',height:'70px',borderTop:'1px solid #222',background:'#111',gap:'3rem'}}>
+      <div style={{position:'fixed',bottom:0,left:0,right:0,display:'flex',justifyContent:'center',alignItems:'center',height:'70px',borderTop:'1px solid #222',background:'#111',gap:'3rem',zIndex:100}}>
         <div onClick={() => setActiveTab('home')} title="Home" style={{color: activeTab === 'home' ? '#84cc16' : '#666',fontSize:'1.8rem',cursor:'pointer'}}>⌂</div>
         <div onClick={() => setActiveTab('tracking')} title="Tracking" style={{cursor:'pointer',display:'flex',alignItems:'flex-end',gap:'3px',height:'24px'}}>
           <div style={{width:'5px',height:'10px',background: activeTab === 'tracking' ? '#84cc16' : '#444',borderRadius:'1px'}}></div>
