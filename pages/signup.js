@@ -9,7 +9,8 @@ const supabase = createClient(
 export default function Signup() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [fullName, setFullName] = useState('');
+  const [firstName, setFirstName] = useState('');
+  const [lastName, setLastName] = useState('');
   const [message, setMessage] = useState('');
   const [valid, setValid] = useState(false);
   const [checking, setChecking] = useState(true);
@@ -42,15 +43,29 @@ export default function Signup() {
     const params = new URLSearchParams(window.location.search);
     const token = params.get('token');
 
-    const { error } = await supabase.auth.signUp({
+    const { data: authData, error } = await supabase.auth.signUp({
       email,
       password,
-      options: { data: { full_name: fullName } }
+      options: { 
+        data: { 
+          first_name: firstName,
+          last_name: lastName,
+          full_name: `${firstName} ${lastName}`
+        } 
+      }
     });
 
     if (error) {
       setMessage(error.message);
       return;
+    }
+
+    // Save first and last name to members table
+    if (authData?.user) {
+      await supabase
+        .from('members')
+        .update({ first_name: firstName, last_name: lastName })
+        .eq('id', authData.user.id);
     }
 
     // Mark the link as used
@@ -78,9 +93,17 @@ export default function Signup() {
       <form onSubmit={handleSignup} style={{display:'flex',flexDirection:'column',gap:'1rem',width:'280px'}}>
         <input
           type="text"
-          placeholder="Full name"
-          value={fullName}
-          onChange={(e) => setFullName(e.target.value)}
+          placeholder="First name"
+          value={firstName}
+          onChange={(e) => setFirstName(e.target.value)}
+          style={{padding:'12px',borderRadius:'6px',border:'2px solid #84cc16',background:'black',color:'white'}}
+          required
+        />
+        <input
+          type="text"
+          placeholder="Last name"
+          value={lastName}
+          onChange={(e) => setLastName(e.target.value)}
           style={{padding:'12px',borderRadius:'6px',border:'2px solid #84cc16',background:'black',color:'white'}}
           required
         />
