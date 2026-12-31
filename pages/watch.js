@@ -104,9 +104,12 @@ export default function Watch() {
     return (
       <div style={{background:'black',minHeight:'100vh',display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',padding:'2rem',textAlign:'center'}}>
         <h2 style={{fontSize:'2.2rem',marginBottom:'1.5rem',fontWeight:'600',color:'#4da6ff'}}>Thanks for Watching!</h2>
-        <p style={{fontSize:'1.2rem',color:'#4da6ff',maxWidth:'520px',lineHeight:'1.65'}}>
+        <p style={{fontSize:'1.2rem',color:'#4da6ff',maxWidth:'520px',lineHeight:'1.65',marginBottom:'2rem'}}>
           Reach out to {referrerName} for the FAQ's link and get your questions answered. Come meet the Leaders & Community at our next local event to learn more!
         </p>
+        <a href="/ids.pdf" target="_blank" rel="noopener noreferrer" style={{color:'#4da6ff',textDecoration:'underline',fontSize:'1.05rem'}}>
+          Income Disclosure Statement
+        </a>
       </div>
     );
   }
