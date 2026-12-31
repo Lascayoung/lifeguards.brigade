@@ -81,8 +81,8 @@ export default function Dashboard() {
   const totalFinished = filteredViewers.filter(v => v.Completed_At || v.Progress === 100).length;
 
   const generateTempLink = () => {
-    const token = Math.random().toString(36).substring(2, 8);
-    setTempLink(`https://lifeguardsbrigade.com/watch?ref=${myRef}&token=${token}`);
+    const number = Math.random().toString(36).substring(2, 6);
+    setTempLink(`https://lifeguardsbrigade.com/${myRef}/watch/${number}`);
     setCopied(false);
   };
 
