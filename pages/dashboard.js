@@ -15,6 +15,7 @@ export default function Dashboard() {
   const [copied, setCopied] = useState(false);
   const [enrollmentLink, setEnrollmentLink] = useState('');
   const [viewers, setViewers] = useState([]);
+  const [members, setMembers] = useState([]);
   const [error, setError] = useState('');
   const [selectedMonth, setSelectedMonth] = useState('all');
   const [selectedMember, setSelectedMember] = useState('all');
@@ -31,51 +32,57 @@ export default function Dashboard() {
         setFullName(name.split(' ')[0]);
         const { data: member } = await supabase
           .from('members')
-          .select('role')
+          .select('role, full_name, slug')
           .eq('id', data.user.id)
           .maybeSingle();
-        if (member && member.role === 'admin') setIsAdmin(true);
+        if (member?.role === 'admin') setIsAdmin(true);
       }
     });
   }, []);
 
   useEffect(() => {
     if (activeTab === 'tracking') {
-      supabase
-        .from('Viewers')
-        .select('*')
-        .order('Started_At', { ascending: false })
+      supabase.from('Viewers').select('*').order('Started_At', { ascending: false })
         .then(({ data, error }) => {
           if (error) setError(error.message);
           else setViewers(data || []);
         });
+
+      if (isAdmin) {
+        supabase.from('members').select('full_name, slug, email').then(({ data }) => {
+          setMembers(data || []);
+        });
+      }
     }
-  }, [activeTab]);
+  }, [activeTab, isAdmin]);
 
   const myRef = user?.email?.split('@')[0] || '';
 
-  const memberOptions = [...new Set(viewers.map(v => v['Referred by'] || v.ref || '').filter(Boolean))];
-
   const filteredViewers = viewers.filter(v => {
     const referredBy = v['Referred by'] || v.ref || '';
-    const memberMatch = isAdmin ? (selectedMember === 'all' || referredBy === selectedMember) : referredBy === myRef;
+    const memberMatch = isAdmin
+      ? (selectedMember === 'all' || referredBy === selectedMember)
+      : referredBy === myRef;
     if (!memberMatch) return false;
     if (selectedMonth === 'all') return true;
     if (!v.Started_At) return false;
     const date = new Date(v.Started_At);
-    const monthKey = date.getFullYear() + '-' + String(date.getMonth() + 1).padStart(2, '0');
+    const monthKey = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
     return monthKey === selectedMonth;
   });
 
   const months = [...new Set(viewers.map(v => {
     if (!v.Started_At) return null;
     const d = new Date(v.Started_At);
-    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
   }).filter(Boolean))].sort().reverse();
+
+  const totalStarted = filteredViewers.length;
+  const totalFinished = filteredViewers.filter(v => v.Completed_At || v.Progress === 100).length;
 
   const generateTempLink = () => {
     const token = Math.random().toString(36).substring(2, 8);
-    setTempLink(window.location.origin + '/watch?ref=' + myRef + '&token=' + token);
+    setTempLink(`https://lifeguardsbrigade.com/watch?ref=${myRef}&token=${token}`);
     setCopied(false);
   };
 
@@ -97,7 +104,7 @@ export default function Dashboard() {
       alert('Error creating link: ' + error.message);
       return;
     }
-    setEnrollmentLink(window.location.origin + '/signup?token=' + token);
+    setEnrollmentLink(`https://lifeguardsbrigade.com/signup?token=${token}`);
   };
 
   const changePassword = async (e) => {
@@ -151,11 +158,27 @@ export default function Dashboard() {
           {activeTab === 'tracking' && (
             <div>
               <h1 style={{fontSize:'2rem',color:'#84cc16',marginBottom:'1rem'}}>Your Viewers</h1>
+
+              <div style={{display:'flex',justifyContent:'center',gap:'1.5rem',marginBottom:'1.5rem',flexWrap:'wrap'}}>
+                <div style={{background:'#111',padding:'1rem 1.5rem',borderRadius:'10px',minWidth:'120px'}}>
+                  <p style={{fontSize:'0.8rem',color:'#888'}}>Started</p>
+                  <p style={{fontSize:'1.8rem',color:'#84cc16',fontWeight:'600'}}>{totalStarted}</p>
+                </div>
+                <div style={{background:'#111',padding:'1rem 1.5rem',borderRadius:'10px',minWidth:'120px'}}>
+                  <p style={{fontSize:'0.8rem',color:'#888'}}>Finished</p>
+                  <p style={{fontSize:'1.8rem',color:'#84cc16',fontWeight:'600'}}>{totalFinished}</p>
+                </div>
+              </div>
+
               <div style={{marginBottom:'1.5rem',display:'flex',gap:'1rem',justifyContent:'center',flexWrap:'wrap'}}>
                 {isAdmin && (
                   <select value={selectedMember} onChange={(e) => setSelectedMember(e.target.value)} style={{padding:'8px 16px',borderRadius:'6px',border:'2px solid #84cc16',background:'black',color:'white'}}>
                     <option value="all">All Members</option>
-                    {memberOptions.map(m => <option key={m} value={m}>{m}</option>)}
+                    {members.map(m => (
+                      <option key={m.slug || m.email} value={m.slug || m.email?.split('@')[0]}>
+                        {m.full_name || m.email}
+                      </option>
+                    ))}
                   </select>
                 )}
                 <select value={selectedMonth} onChange={(e) => setSelectedMonth(e.target.value)} style={{padding:'8px 16px',borderRadius:'6px',border:'2px solid #84cc16',background:'black',color:'white'}}>
@@ -165,6 +188,7 @@ export default function Dashboard() {
                   ))}
                 </select>
               </div>
+
               {error && <p style={{color:'red',marginBottom:'1rem'}}>Error: {error}</p>}
               {filteredViewers.length === 0 && !error ? (
                 <p style={{color:'#888'}}>No viewers for this period.</p>
