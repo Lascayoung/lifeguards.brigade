@@ -8,6 +8,7 @@ const supabase = createClient(
 
 export default function Dashboard() {
   const [user, setUser] = useState(null);
+  const [isAdmin, setIsAdmin] = useState(false);
   const [activeTab, setActiveTab] = useState('home');
   const [tempLink, setTempLink] = useState('');
   const [copied, setCopied] = useState(false);
@@ -18,9 +19,18 @@ export default function Dashboard() {
   const [passwordMessage, setPasswordMessage] = useState('');
 
   useEffect(() => {
-    supabase.auth.getUser().then(({ data }) => {
+    supabase.auth.getUser().then(async ({ data }) => {
       if (!data.user) window.location.href = '/login';
-      else setUser(data.user);
+      else {
+        setUser(data.user);
+        // Check if admin
+        const { data: member } = await supabase
+          .from('members')
+          .select('role')
+          .eq('id', data.user.id)
+          .maybeSingle();
+        if (member?.role === 'admin') setIsAdmin(true);
+      }
     });
   }, []);
 
@@ -33,7 +43,6 @@ export default function Dashboard() {
         .then(({ data, error }) => {
           if (error) {
             setError(error.message);
-            console.error('Supabase error:', error);
           } else {
             setViewers(data || []);
             setError('');
@@ -76,6 +85,8 @@ export default function Dashboard() {
       setCurrentPassword('');
     }
   };
+
+  const signupLink = typeof window !== 'undefined' ? `${window.location.origin}/signup` : '';
 
   if (!user) return <div style={{background:'black',minHeight:'100vh'}} />;
 
@@ -133,6 +144,23 @@ export default function Dashboard() {
           {activeTab === 'settings' && (
             <div>
               <h1 style={{fontSize:'2rem',color:'#84cc16',marginBottom:'1.5rem'}}>Settings</h1>
+
+              {isAdmin && (
+                <div style={{marginBottom:'2rem',background:'#111',padding:'1.5rem',borderRadius:'10px'}}>
+                  <p style={{marginBottom:'0.75rem'}}>Invite new member:</p>
+                  <p style={{color:'#84cc16',wordBreak:'break-all',fontSize:'0.9rem',marginBottom:'1rem'}}>{signupLink}</p>
+                  <button
+                    onClick={() => {
+                      navigator.clipboard.writeText(signupLink);
+                      alert('Signup link copied!');
+                    }}
+                    style={{background:'#84cc16',color:'black',padding:'8px 20px',border:'none',borderRadius:'6px',cursor:'pointer'}}
+                  >
+                    Copy Signup Link
+                  </button>
+                </div>
+              )}
+
               <form onSubmit={changePassword} style={{display:'flex',flexDirection:'column',gap:'0.75rem'}}>
                 <input
                   type="password"
@@ -152,25 +180,3 @@ export default function Dashboard() {
                   style={{padding:'12px',borderRadius:'6px',border:'2px solid #84cc16',background:'black',color:'white'}}
                   required
                 />
-                <button type="submit" style={{background:'#84cc16',color:'black',padding:'12px',border:'none',borderRadius:'6px',fontWeight:'600',cursor:'pointer'}}>
-                  Update Password
-                </button>
-              </form>
-              {passwordMessage && <p style={{marginTop:'1rem',color: passwordMessage.includes('updated') ? '#84cc16' : 'red'}}>{passwordMessage}</p>}
-            </div>
-          )}
-        </div>
-      </div>
-
-      <div style={{display:'flex',justifyContent:'center',alignItems:'center',height:'70px',borderTop:'1px solid #222',background:'#111',gap:'3rem'}}>
-        <div onClick={() => setActiveTab('home')} title="Home" style={{color: activeTab === 'home' ? '#84cc16' : '#666',fontSize:'1.8rem',cursor:'pointer'}}>⌂</div>
-        <div onClick={() => setActiveTab('tracking')} title="Tracking" style={{cursor:'pointer',display:'flex',alignItems:'flex-end',gap:'3px',height:'24px'}}>
-          <div style={{width:'5px',height:'10px',background: activeTab === 'tracking' ? '#84cc16' : '#444',borderRadius:'1px'}}></div>
-          <div style={{width:'5px',height:'16px',background: activeTab === 'tracking' ? '#84cc16' : '#444',borderRadius:'1px'}}></div>
-          <div style={{width:'5px',height:'22px',background: activeTab === 'tracking' ? '#84cc16' : '#444',borderRadius:'1px'}}></div>
-        </div>
-        <div onClick={() => setActiveTab('settings')} title="Settings" style={{color: activeTab === 'settings' ? '#84cc16' : '#666',fontSize:'1.8rem',cursor:'pointer'}}>⚙</div>
-      </div>
-    </div>
-  );
-}
