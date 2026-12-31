@@ -30,7 +30,6 @@ export default function Dashboard() {
           .select('role')
           .eq('id', data.user.id)
           .maybeSingle();
-        console.log('Member role check:', member);
         if (member?.role === 'admin') setIsAdmin(true);
       }
     });
@@ -121,8 +120,8 @@ export default function Dashboard() {
 
   return (
     <div style={{background:'black',color:'white',minHeight:'100vh',display:'flex',flexDirection:'column'}}>
-      <div style={{flex:1,overflowY:'auto',padding:'3rem 2rem 90px 2rem'}}>
-        <div style={{textAlign:'center',width:'100%',maxWidth:'600px',margin:'0 auto'}}>
+      <div style={{flex:1,display:'flex',alignItems:'center',justifyContent:'center',padding:'2rem',paddingBottom:'90px'}}>
+        <div style={{textAlign:'center',width:'100%',maxWidth:'600px'}}>
           {activeTab === 'home' && (
             <div>
               <h1 style={{fontSize:'1.75rem',color:'#84cc16',marginBottom:'2.5rem',lineHeight:'1.3'}}>Network Marketing Explained in 15 Min</h1>
@@ -210,10 +209,6 @@ export default function Dashboard() {
                     </div>
                   )}
                 </div>
-              )}
-
-              {!isAdmin && (
-                <p style={{color:'#888',marginBottom:'1.5rem'}}>Admin tools are only visible to admin accounts.</p>
               )}
 
               <form onSubmit={changePassword} style={{display:'flex',flexDirection:'column',gap:'0.75rem'}}>
