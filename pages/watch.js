@@ -24,8 +24,8 @@ export default function Watch() {
     if (!name.trim()) return;
 
     const { data } = await supabase
-      .from('viewers')
-      .insert({ name: name.trim(), ref, started_at: new Date().toISOString() })
+      .from('Viewers')
+      .insert({ Name: name.trim(), 'Referred by': ref, Started_At: new Date().toISOString() })
       .select()
       .single();
 
@@ -39,8 +39,8 @@ export default function Watch() {
 
     if (viewerId) {
       await supabase
-        .from('viewers')
-        .update({ completed_at: new Date().toISOString(), progress: 100 })
+        .from('Viewers')
+        .update({ Completed_At: new Date().toISOString(), Progress: 100 })
         .eq('id', viewerId);
     }
   };
