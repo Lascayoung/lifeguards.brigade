@@ -19,6 +19,18 @@ export default function Watch() {
     ? new URLSearchParams(window.location.search).get('ref') || '' 
     : '';
 
+  const sendEmail = async (subject, message) => {
+    try {
+      await fetch('/api/send-email', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ subject, message, ref })
+      });
+    } catch (e) {
+      console.error('Email failed', e);
+    }
+  };
+
   const handleStart = async (e) => {
     e.preventDefault();
     if (!name.trim()) return;
@@ -31,6 +43,11 @@ export default function Watch() {
 
     if (data) setViewerId(data.id);
     setStarted(true);
+
+    sendEmail(
+      `${name} started watching`,
+      `${name} just started watching the video (shared by ${ref}).`
+    );
   };
 
   const handleEnded = async () => {
@@ -43,6 +60,11 @@ export default function Watch() {
         .update({ Completed_At: new Date().toISOString(), Progress: 100 })
         .eq('id', viewerId);
     }
+
+    sendEmail(
+      `${name} finished watching`,
+      `${name} just finished watching the video (shared by ${ref}).`
+    );
   };
 
   useEffect(() => {
