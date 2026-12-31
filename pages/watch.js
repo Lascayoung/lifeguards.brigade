@@ -123,7 +123,7 @@ export default function Watch() {
           </p>
 
           <a
-            href="https://www.lifeguardswayout.com/Lasca-Young?p=bGMtbXk4Y213YzgtMg.ZjaKjJcz0CRmAAtIKTJFl1&v=5wegk2pfgq&view=faq"
+            href="https://lifeguardsbrigade.com/ids.pdf"
             target="_blank"
             rel="noopener noreferrer"
             style={{color:'#3b82f6',textDecoration:'underline',fontSize:'1.05rem'}}
