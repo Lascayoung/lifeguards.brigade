@@ -102,7 +102,7 @@ export default function Watch() {
       <div style={{background:'black',minHeight:'100vh',display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',padding:'2rem',textAlign:'center'}}>
         <h2 style={{fontSize:'2.2rem',marginBottom:'1.5rem',fontWeight:'600',color:'#4da6ff'}}>Thanks for Watching!</h2>
         <p style={{fontSize:'1.2rem',color:'#4da6ff',maxWidth:'520px',lineHeight:'1.65'}}>
-          Reach out to {referrerName} for the FAQ's link and get your questions answered. Come meet the Leaders and community at our next local event to learn more and get started with the wealth thinking challenge!
+          Reach out to {referrerName} for the FAQ's link and get your questions answered. Come meet the Leaders & Community at our next local event to learn more and ask about the Wealth Thinking Challenge!
         </p>
       </div>
     );
