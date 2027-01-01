@@ -39,20 +39,15 @@ export default function Dashboard() {
         .maybeSingle();
 
       if (member) {
-        const role = (member.role || member.Role || '').toLowerCase();
+        const role = String(member.role || member.Role || '').toLowerCase().trim();
         if (role === 'admin') setIsAdmin(true);
 
         if (member.first_name) {
           setFirstName(member.first_name);
         } else if (member.full_name) {
-          const name = member.full_name.split(' ')[0];
-          setFirstName(name.charAt(0).toUpperCase() + name.slice(1));
+          const cleaned = member.full_name.replace(/young$/i, '').trim() || member.full_name;
+          setFirstName(cleaned.charAt(0).toUpperCase() + cleaned.slice(1));
         }
-      }
-
-      if (!member?.first_name && !member?.full_name && data.user.email) {
-        const emailName = data.user.email.split('@')[0];
-        setFirstName(emailName.charAt(0).toUpperCase() + emailName.slice(1));
       }
     });
   }, []);
