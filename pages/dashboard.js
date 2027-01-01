@@ -25,7 +25,7 @@ export default function Dashboard() {
   const [selectedMember, setSelectedMember] = useState('all');
 
   useEffect(() => {
-    const loadUser = async () => {
+    const load = async () => {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) {
         window.location.href = '/login';
@@ -33,30 +33,29 @@ export default function Dashboard() {
       }
       setUser(user);
 
-      const { data: memberData, error: memberError } = await supabase
+      const { data: memberData } = await supabase
         .from('members')
-        .select('role, first_name, email, slug')
+        .select('role, first_name, full_name, email, slug')
         .eq('id', user.id)
         .maybeSingle();
 
-      if (memberError) console.error('Member lookup error:', memberError);
       setMember(memberData);
       setIsAdmin(memberData?.role === 'admin');
     };
-    loadUser();
+    load();
   }, []);
 
   useEffect(() => {
     if (activeTab !== 'tracking' || !user) return;
 
     const loadTracking = async () => {
-      const { data, error: viewersError } = await supabase
+      const { data, error: err } = await supabase
         .from('Viewers')
         .select('*')
         .order('Started_At', { ascending: false });
 
-      if (viewersError) {
-        setError(viewersError.message);
+      if (err) {
+        setError(err.message);
         setViewers([]);
       } else {
         setViewers(data || []);
@@ -64,28 +63,22 @@ export default function Dashboard() {
       }
 
       if (isAdmin) {
-        const { data: allMembers } = await supabase
-          .from('members')
-          .select('email, first_name, slug, id');
-        setMembersList(allMembers || []);
+        const { data: all } = await supabase.from('members').select('email, first_name, full_name, slug, id');
+        setMembersList(all || []);
       }
     };
     loadTracking();
   }, [activeTab, isAdmin, user]);
 
-  const getMyRef = () => {
-    return member?.slug || user?.email?.split('@')[0] || 'member';
-  };
+  const getMyRef = () => member?.slug || user?.email?.split('@')[0] || 'member';
 
   const generateTempLink = () => {
     const token = Math.random().toString(36).substring(2, 8);
     const myRef = getMyRef();
     let link = `https://lifeguardsbrigade.com/watch?ref=${myRef}&token=${token}`;
-
     if (useOtherName && sentByName.trim()) {
       link += `&sentby=${encodeURIComponent(sentByName.trim())}`;
     }
-
     setTempLink(link);
     setCopied(false);
   };
@@ -108,18 +101,24 @@ export default function Dashboard() {
     setCopied(true);
   };
 
+  const signOut = async () => {
+    await supabase.auth.signOut();
+    window.location.href = '/login';
+  };
+
   const myRef = getMyRef();
 
   const filteredViewers = viewers.filter(v => {
     const monthMatch = selectedMonth === 'all' || (v.Started_At && v.Started_At.startsWith(selectedMonth));
     if (!monthMatch) return false;
-
     if (isAdmin) {
       if (selectedMember === 'all') return true;
       return v.Referred_by === selectedMember;
     }
     return v.Referred_by === myRef;
   });
+
+  const displayName = member?.slug || member?.first_name || member?.full_name || user?.email?.split('@')[0] || 'Member';
 
   if (!user) return <div style={{background:'black',color:'white',minHeight:'100vh',display:'flex',alignItems:'center',justifyContent:'center'}}>Loading...</div>;
 
@@ -128,33 +127,12 @@ export default function Dashboard() {
       <div style={{flex:1,display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',padding:'2rem',paddingBottom:'100px',textAlign:'center'}}>
         {activeTab === 'home' && (
           <div>
-            <h1 style={{fontSize:'1.75rem',color:'#84cc16',marginBottom:'0.5rem'}}>Network Marketing Explained in 15 Min</h1>
-            <p style={{color:'#84cc16',marginBottom:'2rem'}}>Welcome, {member?.first_name || user.email?.split('@')[0]}</p>
-
-            <div style={{marginBottom:'1.5rem'}}>
-              <label style={{display:'flex',alignItems:'center',justifyContent:'center',gap:'0.5rem',cursor:'pointer',marginBottom:'0.75rem'}}>
-                <input
-                  type="checkbox"
-                  checked={useOtherName}
-                  onChange={(e) => setUseOtherName(e.target.checked)}
-                  style={{width:'18px',height:'18px'}}
-                />
-                <span style={{color:'#84cc16'}}>Sending for someone else</span>
-              </label>
-              {useOtherName && (
-                <input
-                  type="text"
-                  placeholder="Their first name"
-                  value={sentByName}
-                  onChange={(e) => setSentByName(e.target.value)}
-                  style={{padding:'10px',borderRadius:'6px',border:'2px solid #84cc16',background:'black',color:'white',width:'220px',textAlign:'center'}}
-                />
-              )}
-            </div>
+            <p style={{color:'#84cc16',marginBottom:'0.5rem',fontSize:'1.1rem'}}>Welcome {displayName}</p>
+            <h1 style={{fontSize:'1.75rem',color:'#84cc16',marginBottom:'2rem'}}>Reverse Engineered 15 min Video</h1>
 
             {!tempLink ? (
               <button onClick={generateTempLink} style={{background:'#84cc16',color:'black',padding:'14px 32px',border:'none',borderRadius:'8px',fontWeight:'600',fontSize:'1.1rem',cursor:'pointer'}}>
-                Generate 48 hr link
+                Generate 48 hr Video Link
               </button>
             ) : (
               <div style={{background:'#111',padding:'1.5rem',borderRadius:'12px',maxWidth:'500px'}}>
@@ -168,6 +146,27 @@ export default function Dashboard() {
                 </button>
               </div>
             )}
+
+            <div style={{marginTop:'1.5rem'}}>
+              <label style={{display:'flex',alignItems:'center',justifyContent:'center',gap:'0.5rem',cursor:'pointer'}}>
+                <input
+                  type="checkbox"
+                  checked={useOtherName}
+                  onChange={(e) => setUseOtherName(e.target.checked)}
+                  style={{width:'18px',height:'18px'}}
+                />
+                <span style={{color:'#84cc16'}}>Generate for another member</span>
+              </label>
+              {useOtherName && (
+                <input
+                  type="text"
+                  placeholder="Their first name"
+                  value={sentByName}
+                  onChange={(e) => setSentByName(e.target.value)}
+                  style={{padding:'10px',borderRadius:'6px',border:'2px solid #84cc16',background:'black',color:'white',width:'220px',textAlign:'center',marginTop:'0.75rem'}}
+                />
+              )}
+            </div>
           </div>
         )}
 
@@ -179,12 +178,12 @@ export default function Dashboard() {
               <select
                 value={selectedMember}
                 onChange={(e) => setSelectedMember(e.target.value)}
-                style={{marginBottom:'1rem',padding:'8px',background:'#111',color:'white',border:'1px solid #84cc16',width:'100%',maxWidth:'300px'}}
+                style={{marginBottom:'1rem',marginRight:'0.5rem',padding:'8px',background:'#111',color:'white',border:'1px solid #84cc16'}}
               >
                 <option value="all">All Members</option>
                 {membersList.map(m => (
                   <option key={m.id} value={m.slug || m.email?.split('@')[0]}>
-                    {m.first_name || m.email}
+                    {m.first_name || m.full_name || m.email}
                   </option>
                 ))}
               </select>
@@ -209,7 +208,7 @@ export default function Dashboard() {
                 <div key={v.id || Math.random()} style={{background:'#111',padding:'1rem',marginBottom:'0.75rem',borderRadius:'8px',textAlign:'left'}}>
                   <strong>{v.Name}</strong> — {v.Progress || 0}%
                   <div style={{fontSize:'0.85rem',color:'#888'}}>
-                    {v.Referred_by} • {v.Started_At ? new Date(v.Started_At).toLocaleDateString() : ''}
+                    {v.Started_At ? new Date(v.Started_At).toLocaleDateString() : ''}
                   </div>
                 </div>
               ))
@@ -248,7 +247,7 @@ export default function Dashboard() {
             )}
 
             {isAdmin && (
-              <div style={{marginTop:'3rem'}}>
+              <div style={{marginTop:'2rem'}}>
                 <button
                   onClick={generateEnrollmentLink}
                   style={{background:'#84cc16',color:'black',padding:'12px 24px',border:'none',borderRadius:'8px',fontWeight:'600'}}
@@ -260,6 +259,13 @@ export default function Dashboard() {
                 )}
               </div>
             )}
+
+            <button
+              onClick={signOut}
+              style={{marginTop:'2rem',background:'transparent',color:'#84cc16',border:'1px solid #84cc16',padding:'10px 24px',borderRadius:'6px',cursor:'pointer'}}
+            >
+              Sign Out
+            </button>
           </div>
         )}
       </div>
