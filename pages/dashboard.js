@@ -23,7 +23,7 @@ export default function Dashboard() {
   const [useOtherName, setUseOtherName] = useState(false);
   const [members, setMembers] = useState([]);
   const [selectedMember, setSelectedMember] = useState('all');
-  const [ready, setReady] = useState(false);
+  const [debug, setDebug] = useState('');
 
   useEffect(() => {
     supabase.auth.getUser().then(async ({ data }) => {
@@ -33,51 +33,47 @@ export default function Dashboard() {
       }
       setUser(data.user);
 
-      const { data: member } = await supabase
+      const { data: member, error: memberError } = await supabase
         .from('members')
-        .select('role, first_name, full_name')
+        .select('*')
         .eq('id', data.user.id)
         .maybeSingle();
 
-      let adminFlag = false;
-      if (member) {
-        const role = String(member.role || member.Role || '').toLowerCase().trim();
-        if (role === 'admin') adminFlag = true;
+      setDebug(JSON.stringify({ member, memberError }, null, 2));
 
-        if (member.first_name) {
-          setFirstName(member.first_name);
-        } else if (member.full_name) {
-          const namePart = member.full_name.split(' ')[0];
-          setFirstName(namePart.charAt(0).toUpperCase() + namePart.slice(1));
-        }
+      if (member) {
+        const role = (member.role || member.Role || '').toLowerCase();
+        if (role === 'admin') setIsAdmin(true);
+        if (member.first_name) setFirstName(member.first_name);
       }
 
-      setIsAdmin(adminFlag);
-      setReady(true);
+      if (!member?.first_name && data.user.email) {
+        setFirstName(data.user.email.split('@')[0]);
+      }
     });
   }, []);
 
   useEffect(() => {
-    if (!ready || activeTab !== 'tracking') return;
+    if (activeTab === 'tracking') {
+      supabase
+        .from('Viewers')
+        .select('*')
+        .order('Started_At', { ascending: false })
+        .then(({ data, error }) => {
+          if (error) setError(error.message);
+          else {
+            setViewers(data || []);
+            setError('');
+          }
+        });
 
-    supabase
-      .from('Viewers')
-      .select('*')
-      .order('Started_At', { ascending: false })
-      .then(({ data, error }) => {
-        if (error) setError(error.message);
-        else {
-          setViewers(data || []);
-          setError('');
-        }
-      });
-
-    if (isAdmin) {
-      supabase.from('members').select('email, first_name').then(({ data }) => {
-        setMembers(data || []);
-      });
+      if (isAdmin) {
+        supabase.from('members').select('email, first_name').then(({ data }) => {
+          setMembers(data || []);
+        });
+      }
     }
-  }, [activeTab, isAdmin, ready]);
+  }, [activeTab, isAdmin]);
 
   const generateTempLink = () => {
     const token = Math.random().toString(36).substring(2, 8);
@@ -119,7 +115,7 @@ export default function Dashboard() {
     return v.Referred_by === myRef;
   });
 
-  if (!user || !ready) return <div style={{background:'black',color:'white',minHeight:'100vh'}}>Loading...</div>;
+  if (!user) return <div style={{background:'black',color:'white',minHeight:'100vh'}}>Loading...</div>;
 
   return (
     <div style={{background:'black',color:'white',minHeight:'100vh',display:'flex',flexDirection:'column'}}>
@@ -177,6 +173,12 @@ export default function Dashboard() {
                 />
               )}
             </div>
+
+            {debug && (
+              <pre style={{marginTop:'2rem',fontSize:'0.7rem',color:'#888',textAlign:'left',maxWidth:'400px',overflow:'auto'}}>
+                {debug}
+              </pre>
+            )}
           </div>
         )}
 
