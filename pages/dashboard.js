@@ -23,6 +23,7 @@ export default function Dashboard() {
   const [useOtherName, setUseOtherName] = useState(false);
   const [members, setMembers] = useState([]);
   const [selectedMember, setSelectedMember] = useState('all');
+  const [ready, setReady] = useState(false);
 
   useEffect(() => {
     supabase.auth.getUser().then(async ({ data }) => {
@@ -38,44 +39,45 @@ export default function Dashboard() {
         .eq('id', data.user.id)
         .maybeSingle();
 
+      let adminFlag = false;
       if (member) {
-        const role = (member.role || member.Role || '').toLowerCase();
-        if (role === 'admin') setIsAdmin(true);
+        const role = String(member.role || member.Role || '').toLowerCase().trim();
+        if (role === 'admin') adminFlag = true;
 
         if (member.first_name) {
           setFirstName(member.first_name);
         } else if (member.full_name) {
-          setFirstName(member.full_name.split(' ')[0]);
+          const namePart = member.full_name.split(' ')[0];
+          setFirstName(namePart.charAt(0).toUpperCase() + namePart.slice(1));
         }
       }
 
-      if (!firstName && data.user.email) {
-        setFirstName(data.user.email.split('@')[0]);
-      }
+      setIsAdmin(adminFlag);
+      setReady(true);
     });
   }, []);
 
   useEffect(() => {
-    if (activeTab === 'tracking') {
-      supabase
-        .from('Viewers')
-        .select('*')
-        .order('Started_At', { ascending: false })
-        .then(({ data, error }) => {
-          if (error) setError(error.message);
-          else {
-            setViewers(data || []);
-            setError('');
-          }
-        });
+    if (!ready || activeTab !== 'tracking') return;
 
-      if (isAdmin) {
-        supabase.from('members').select('email, first_name').then(({ data }) => {
-          setMembers(data || []);
-        });
-      }
+    supabase
+      .from('Viewers')
+      .select('*')
+      .order('Started_At', { ascending: false })
+      .then(({ data, error }) => {
+        if (error) setError(error.message);
+        else {
+          setViewers(data || []);
+          setError('');
+        }
+      });
+
+    if (isAdmin) {
+      supabase.from('members').select('email, first_name').then(({ data }) => {
+        setMembers(data || []);
+      });
     }
-  }, [activeTab, isAdmin]);
+  }, [activeTab, isAdmin, ready]);
 
   const generateTempLink = () => {
     const token = Math.random().toString(36).substring(2, 8);
@@ -117,7 +119,7 @@ export default function Dashboard() {
     return v.Referred_by === myRef;
   });
 
-  if (!user) return <div style={{background:'black',color:'white',minHeight:'100vh'}}>Loading...</div>;
+  if (!user || !ready) return <div style={{background:'black',color:'white',minHeight:'100vh'}}>Loading...</div>;
 
   return (
     <div style={{background:'black',color:'white',minHeight:'100vh',display:'flex',flexDirection:'column'}}>
