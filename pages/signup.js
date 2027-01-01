@@ -1,5 +1,4 @@
 import { useState, useEffect } from 'react';
-import Head from 'next/head';
 import { createClient } from '@supabase/supabase-js';
 
 const supabase = createClient(
@@ -44,15 +43,17 @@ export default function Signup() {
     const params = new URLSearchParams(window.location.search);
     const token = params.get('token');
 
-    const { data: authData, error } = await supabase.auth.signUp({
+    const fullName = `${firstName.trim()} ${lastName.trim()}`.trim();
+
+    const { data, error } = await supabase.auth.signUp({
       email,
       password,
-      options: { 
-        data: { 
-          first_name: firstName,
-          last_name: lastName,
-          full_name: `${firstName} ${lastName}`
-        } 
+      options: {
+        data: {
+          full_name: fullName,
+          first_name: firstName.trim(),
+          last_name: lastName.trim()
+        }
       }
     });
 
@@ -61,86 +62,92 @@ export default function Signup() {
       return;
     }
 
-    if (authData?.user) {
+    if (data.user) {
+      // Update the members table with first and last name
       await supabase
         .from('members')
-        .update({ first_name: firstName, last_name: lastName })
-        .eq('id', authData.user.id);
+        .update({
+          first_name: firstName.trim(),
+          last_name: lastName.trim(),
+          full_name: fullName,
+          slug: firstName.trim().toLowerCase().replace(/\s+/g, '-')
+        })
+        .eq('id', data.user.id);
     }
 
-    await supabase
-      .from('enrollment_links')
-      .update({ used: true })
-      .eq('token', token);
+    // Mark the enrollment link as used
+    if (token) {
+      await supabase
+        .from('enrollment_links')
+        .update({ used: true })
+        .eq('token', token);
+    }
 
     setMessage('Account created! You can now log in.');
+    setTimeout(() => {
+      window.location.href = '/login';
+    }, 1500);
   };
 
-  if (checking) return <div style={{background:'black',minHeight:'100vh'}} />;
+  if (checking) {
+    return (
+      <div style={{background:'black',color:'white',minHeight:'100vh',display:'flex',alignItems:'center',justifyContent:'center'}}>
+        Checking link...
+      </div>
+    );
+  }
 
   if (!valid) {
     return (
-      <div style={{background:'black',color:'white',minHeight:'100vh',display:'flex',alignItems:'center',justifyContent:'center',textAlign:'center',padding:'2rem'}}>
-        <p style={{color:'#84cc16',fontSize:'1.25rem'}}>{message}</p>
+      <div style={{background:'black',color:'white',minHeight:'100vh',display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',padding:'2rem',textAlign:'center'}}>
+        <p style={{color:'#84cc16'}}>{message}</p>
+        <a href="/login" style={{marginTop:'1.5rem',color:'#84cc16'}}>Go to login</a>
       </div>
     );
   }
 
   return (
-    <>
-      <Head>
-        <title>Create Account - Life Guards Brigade</title>
-        <meta property="og:title" content="Join Life Guards Brigade" />
-        <meta property="og:description" content="Create your account to start sharing the video" />
-        <meta property="og:image" content="https://lifeguardsbrigade.com/logo.png" />
-        <meta property="og:image:width" content="1200" />
-        <meta property="og:image:height" content="630" />
-        <meta name="twitter:card" content="summary_large_image" />
-        <meta name="twitter:title" content="Join Life Guards Brigade" />
-        <meta name="twitter:image" content="https://lifeguardsbrigade.com/logo.png" />
-      </Head>
-      <div style={{background:'black',color:'white',minHeight:'100vh',display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',padding:'2rem'}}>
-        <h1 style={{fontSize:'2rem',color:'#84cc16',marginBottom:'1.5rem'}}>Create Account</h1>
-        <form onSubmit={handleSignup} style={{display:'flex',flexDirection:'column',gap:'1rem',width:'280px'}}>
-          <input
-            type="text"
-            placeholder="First name"
-            value={firstName}
-            onChange={(e) => setFirstName(e.target.value)}
-            style={{padding:'12px',borderRadius:'6px',border:'2px solid #84cc16',background:'black',color:'white'}}
-            required
-          />
-          <input
-            type="text"
-            placeholder="Last name"
-            value={lastName}
-            onChange={(e) => setLastName(e.target.value)}
-            style={{padding:'12px',borderRadius:'6px',border:'2px solid #84cc16',background:'black',color:'white'}}
-            required
-          />
-          <input
-            type="email"
-            placeholder="Email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            style={{padding:'12px',borderRadius:'6px',border:'2px solid #84cc16',background:'black',color:'white'}}
-            required
-          />
-          <input
-            type="password"
-            placeholder="Password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            style={{padding:'12px',borderRadius:'6px',border:'2px solid #84cc16',background:'black',color:'white'}}
-            required
-          />
-          <button type="submit" style={{background:'#84cc16',color:'black',padding:'12px',border:'none',borderRadius:'6px',fontWeight:'600',cursor:'pointer'}}>
-            Create Account
-          </button>
-        </form>
-        {message && <p style={{marginTop:'1rem',color:'#84cc16'}}>{message}</p>}
-        <a href="/login" style={{marginTop:'1.5rem',color:'#84cc16'}}>Already have an account? Log in</a>
-      </div>
-    </>
+    <div style={{background:'black',color:'white',minHeight:'100vh',display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',padding:'2rem'}}>
+      <h1 style={{fontSize:'2rem',color:'#84cc16',marginBottom:'1.5rem'}}>Create Account</h1>
+      <form onSubmit={handleSignup} style={{display:'flex',flexDirection:'column',gap:'1rem',width:'280px'}}>
+        <input
+          type="text"
+          placeholder="First name"
+          value={firstName}
+          onChange={(e) => setFirstName(e.target.value)}
+          style={{padding:'12px',borderRadius:'6px',border:'2px solid #84cc16',background:'black',color:'white'}}
+          required
+        />
+        <input
+          type="text"
+          placeholder="Last name"
+          value={lastName}
+          onChange={(e) => setLastName(e.target.value)}
+          style={{padding:'12px',borderRadius:'6px',border:'2px solid #84cc16',background:'black',color:'white'}}
+          required
+        />
+        <input
+          type="email"
+          placeholder="Email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          style={{padding:'12px',borderRadius:'6px',border:'2px solid #84cc16',background:'black',color:'white'}}
+          required
+        />
+        <input
+          type="password"
+          placeholder="Password"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          style={{padding:'12px',borderRadius:'6px',border:'2px solid #84cc16',background:'black',color:'white'}}
+          required
+        />
+        <button type="submit" style={{background:'#84cc16',color:'black',padding:'12px',border:'none',borderRadius:'6px',fontWeight:'600',cursor:'pointer'}}>
+          Create Account
+        </button>
+      </form>
+      {message && <p style={{marginTop:'1rem',color:'#84cc16'}}>{message}</p>}
+      <a href="/login" style={{marginTop:'1.5rem',color:'#84cc16'}}>Already have an account? Log in</a>
+    </div>
   );
 }
