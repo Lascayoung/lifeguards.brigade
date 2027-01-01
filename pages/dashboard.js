@@ -1,10 +1,13 @@
 import { useEffect, useState } from 'react';
-import { createClient } from '@supabase/supabase-js';
+import {
+  createAppClient,
+  viewerDisplayName,
+  viewerFinishedAt,
+  viewerReferredBy,
+  viewerStartedAt
+} from '../lib/supabase-client';
 
-const supabase = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL,
-  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
-);
+const supabase = createAppClient();
 
 export default function Dashboard() {
   const [user, setUser] = useState(null);
@@ -109,16 +112,32 @@ export default function Dashboard() {
 
   const myRef = getMyRef();
 
+  const memberMatchIds = (memberRecord, fallbackRef) => {
+    const ids = [
+      fallbackRef,
+      memberRecord?.slug,
+      memberRecord?.email?.split('@')[0]
+    ].filter(Boolean).map((value) => String(value).toLowerCase());
+    return [...new Set(ids)];
+  };
+
+  const viewerMatchesIds = (viewer, ids) => {
+    const referred = String(viewerReferredBy(viewer) || '').toLowerCase();
+    return Boolean(referred) && ids.includes(referred);
+  };
+
   const filteredViewers = viewers.filter(v => {
-    if (!v.Started_At) return false;
-    const monthMatch = selectedMonth === 'all' || v.Started_At.startsWith(selectedMonth);
+    const startedAt = viewerStartedAt(v);
+    if (!startedAt) return false;
+    const monthMatch = selectedMonth === 'all' || startedAt.startsWith(selectedMonth);
     if (!monthMatch) return false;
 
     if (isAdmin) {
       if (selectedMember === 'all') return true;
-      return v.Referred_by === selectedMember;
+      const selected = membersList.find((m) => (m.slug || m.email?.split('@')[0]) === selectedMember);
+      return viewerMatchesIds(v, memberMatchIds(selected, selectedMember));
     }
-    return v.Referred_by === myRef;
+    return viewerMatchesIds(v, memberMatchIds(member, myRef));
   });
 
   const welcomeName = member?.first_name || member?.full_name || member?.slug || 'Member';
@@ -209,14 +228,19 @@ export default function Dashboard() {
             {filteredViewers.length === 0 ? (
               <p>No viewers yet</p>
             ) : (
-              filteredViewers.map(v => (
+              filteredViewers.map(v => {
+                const startedAt = viewerStartedAt(v);
+                const finishedAt = viewerFinishedAt(v);
+                return (
                 <div key={v.id || Math.random()} style={{background:'#1a1a1a',padding:'1rem',marginBottom:'0.75rem',borderRadius:'8px',textAlign:'left'}}>
-                  <strong>{v.Name}</strong> — {v.Progress || 0}%
+                  <strong>{viewerDisplayName(v)}</strong> — {v.Progress || 0}%
                   <div style={{fontSize:'0.85rem',color:'#888',marginTop:'0.25rem'}}>
-                    {v.Started_At ? new Date(v.Started_At).toLocaleDateString() : ''}
+                    {startedAt ? new Date(startedAt).toLocaleDateString() : ''}
+                    {finishedAt ? ` · Finished ${new Date(finishedAt).toLocaleString()}` : ''}
                   </div>
                 </div>
-              ))
+                );
+              })
             )}
           </div>
         )}
