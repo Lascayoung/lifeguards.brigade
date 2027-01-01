@@ -19,45 +19,42 @@ export default function Watch() {
 
   const getFirstName = (fullRef) => {
     if (!fullRef) return 'your referrer';
-    if (fullRef.includes(' ')) {
-      const first = fullRef.trim().split(' ')[0];
+    const cleaned = fullRef.toString().trim();
+    if (cleaned.includes(' ')) {
+      const first = cleaned.split(' ')[0];
       return first.charAt(0).toUpperCase() + first.slice(1).toLowerCase();
     }
-    const cleaned = fullRef.replace(/[^a-zA-Z]/g, '');
-    return cleaned.charAt(0).toUpperCase() + cleaned.slice(1).toLowerCase();
+    const alpha = cleaned.replace(/[^a-zA-Z]/g, '');
+    return alpha.charAt(0).toUpperCase() + alpha.slice(1).toLowerCase();
   };
 
-  const handleStart = (e) => {
+  const handleStart = async (e) => {
     e.preventDefault();
-    if (name.trim()) {
-      setStarted(true);
-      if (ref) {
-        supabase.from('Viewers').insert({
-          Name: name.trim(),
-          Referred_by: ref,
-          Token: token || null,
-          Started_At: new Date().toISOString(),
-          Progress: 0
-        }).then(({ error }) => {
-          if (error) console.error(error);
-        });
-      }
+    if (!name.trim()) return;
+    setStarted(true);
+
+    if (ref) {
+      await supabase.from('Viewers').insert({
+        Name: name.trim(),
+        Referred_by: ref,
+        Token: token || null,
+        Started_At: new Date().toISOString(),
+        Progress: 0
+      });
     }
   };
 
-  const handleEnded = () => {
+  const handleEnded = async () => {
     setCompleted(true);
     if (document.fullscreenElement) document.exitFullscreen();
-    if (ref && name) {
-      supabase.from('Viewers')
+
+    if (ref && name.trim()) {
+      await supabase.from('Viewers')
         .update({ Progress: 100, Finished_At: new Date().toISOString() })
         .eq('Name', name.trim())
         .eq('Referred_by', ref)
         .order('Started_At', { ascending: false })
-        .limit(1)
-        .then(({ error }) => {
-          if (error) console.error(error);
-        });
+        .limit(1);
     }
   };
 
@@ -71,17 +68,15 @@ export default function Watch() {
     document.body.style.background = 'black';
     document.body.style.margin = '0';
     document.documentElement.style.background = 'black';
-    return () => {
-      document.body.style.background = '';
-      document.documentElement.style.background = '';
-    };
   }, []);
 
   if (!started) {
     return (
       <div style={{background:'black',color:'white',minHeight:'100vh',display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',padding:'2rem',textAlign:'center'}}>
         <h1 style={{fontSize:'1.75rem',marginBottom:'0.5rem',fontWeight:'500'}}>Answering the one question everyone asks.</h1>
-        <p style={{color:'#4da6ff',fontSize:'1.1rem',marginBottom:'1.5rem'}}>Enter your name so {getFirstName(ref)} knows you received it</p>
+        <p style={{color:'#4da6ff',fontSize:'1.1rem',marginBottom:'1.5rem'}}>
+          Enter your name so {getFirstName(ref)} knows you received it
+        </p>
         <form onSubmit={handleStart} style={{display:'flex',flexDirection:'column',gap:'1rem',width:'280px'}}>
           <input
             type="text"
