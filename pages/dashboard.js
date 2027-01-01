@@ -35,7 +35,7 @@ export default function Dashboard() {
 
       const { data: memberData } = await supabase
         .from('members')
-        .select('role, first_name, full_name, email, slug')
+        .select('role, first_name, last_name, full_name, email, slug')
         .eq('id', user.id)
         .maybeSingle();
 
@@ -63,7 +63,7 @@ export default function Dashboard() {
       }
 
       if (isAdmin) {
-        const { data: all } = await supabase.from('members').select('email, first_name, full_name, slug, id');
+        const { data: all } = await supabase.from('members').select('email, first_name, last_name, full_name, slug, id');
         setMembersList(all || []);
       }
     };
@@ -75,10 +75,11 @@ export default function Dashboard() {
   const generateTempLink = () => {
     const token = Math.random().toString(36).substring(2, 8);
     const myRef = getMyRef();
-    let link = `https://lifeguardsbrigade.com/watch?ref=${myRef}&token=${token}`;
-    if (useOtherName && sentByName.trim()) {
-      link += `&sentby=${encodeURIComponent(sentByName.trim())}`;
-    }
+    const displayName = useOtherName && sentByName.trim()
+      ? sentByName.trim()
+      : (member?.first_name || member?.full_name || 'Member');
+
+    let link = `https://lifeguardsbrigade.com/watch?ref=${myRef}&token=${token}&sentby=${encodeURIComponent(displayName)}`;
     setTempLink(link);
     setCopied(false);
   };
@@ -120,7 +121,7 @@ export default function Dashboard() {
     return v.Referred_by === myRef;
   });
 
-  const displayName = member?.slug || member?.first_name || member?.full_name || user?.email?.split('@')[0] || 'Member';
+  const welcomeName = member?.first_name || member?.full_name || member?.slug || 'Member';
 
   if (!user) return <div style={{background:'black',color:'white',minHeight:'100vh',display:'flex',alignItems:'center',justifyContent:'center'}}>Loading...</div>;
 
@@ -129,7 +130,7 @@ export default function Dashboard() {
       <div style={{flex:1,display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',padding:'2rem',paddingBottom:'100px',textAlign:'center'}}>
         {activeTab === 'home' && (
           <div>
-            <p style={{color:'#84cc16',marginBottom:'0.5rem',fontSize:'1.1rem'}}>Welcome {displayName}</p>
+            <p style={{color:'#84cc16',marginBottom:'0.5rem',fontSize:'1.1rem'}}>Welcome {welcomeName}</p>
             <h1 style={{fontSize:'1.75rem',color:'#84cc16',marginBottom:'2rem'}}>Reverse Engineered 15 min Video</h1>
 
             {!tempLink ? (
