@@ -17,17 +17,6 @@ export default function Watch() {
 
   const videoUrl = 'https://tnhgrbernltwuvbuqycj.supabase.co/storage/v1/object/public/Videos/main-video%20copy.mp4';
 
-  const getFirstName = (fullRef) => {
-    if (!fullRef) return 'your referrer';
-    const cleaned = fullRef.toString().trim();
-    if (cleaned.includes(' ')) {
-      const first = cleaned.split(' ')[0];
-      return first.charAt(0).toUpperCase() + first.slice(1).toLowerCase();
-    }
-    const alpha = cleaned.replace(/[^a-zA-Z]/g, '');
-    return alpha.charAt(0).toUpperCase() + alpha.slice(1).toLowerCase();
-  };
-
   const handleStart = async (e) => {
     e.preventDefault();
     if (!name.trim()) return;
@@ -70,12 +59,16 @@ export default function Watch() {
     document.documentElement.style.background = 'black';
   }, []);
 
+  const referrerName = sentby
+    ? decodeURIComponent(sentby)
+    : 'your referrer';
+
   if (!started) {
     return (
       <div style={{background:'black',color:'white',minHeight:'100vh',display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',padding:'2rem',textAlign:'center'}}>
         <h1 style={{fontSize:'1.75rem',marginBottom:'0.5rem',fontWeight:'500'}}>Answering the one question everyone asks.</h1>
         <p style={{color:'#4da6ff',fontSize:'1.1rem',marginBottom:'1.5rem'}}>
-          Enter your name so {getFirstName(ref)} knows you received it
+          Enter your name so {referrerName} knows you received it
         </p>
         <form onSubmit={handleStart} style={{display:'flex',flexDirection:'column',gap:'1rem',width:'280px'}}>
           <input
@@ -95,10 +88,6 @@ export default function Watch() {
   }
 
   if (completed) {
-    const referrerName = sentby
-      ? decodeURIComponent(sentby)
-      : getFirstName(ref);
-
     return (
       <div style={{background:'black',minHeight:'100vh',display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',padding:'2rem',textAlign:'center'}}>
         <h2 style={{fontSize:'2.2rem',marginBottom:'1.5rem',fontWeight:'600',color:'#4da6ff'}}>Thanks for Watching!</h2>
