@@ -9,7 +9,7 @@ const supabase = createClient(
 
 export default function Watch() {
   const router = useRouter();
-  const { ref, token } = router.query;
+  const { ref, token, sentby } = router.query;
   const [name, setName] = useState('');
   const [started, setStarted] = useState(false);
   const [completed, setCompleted] = useState(false);
@@ -100,7 +100,10 @@ export default function Watch() {
   }
 
   if (completed) {
-    const referrerName = getFirstName(ref);
+    const referrerName = sentby
+      ? decodeURIComponent(sentby)
+      : getFirstName(ref);
+
     return (
       <div style={{background:'black',minHeight:'100vh',display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',padding:'2rem',textAlign:'center'}}>
         <h2 style={{fontSize:'2.2rem',marginBottom:'1.5rem',fontWeight:'600',color:'#4da6ff'}}>Thanks for Watching!</h2>
