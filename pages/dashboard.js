@@ -23,6 +23,7 @@ export default function Dashboard() {
   const [useOtherName, setUseOtherName] = useState(false);
   const [members, setMembers] = useState([]);
   const [selectedMember, setSelectedMember] = useState('all');
+  const [debug, setDebug] = useState('');
 
   useEffect(() => {
     supabase.auth.getUser().then(async ({ data }) => {
@@ -32,18 +33,20 @@ export default function Dashboard() {
       }
       setUser(data.user);
 
-      const { data: member } = await supabase
+      const { data: member, error: memberError } = await supabase
         .from('members')
-        .select('role, first_name')
+        .select('*')
         .eq('id', data.user.id)
         .maybeSingle();
 
+      setDebug(JSON.stringify({ member, memberError }, null, 2));
+
       if (member) {
-        if (member.role === 'admin' || member.Role === 'admin') setIsAdmin(true);
+        const role = (member.role || member.Role || '').toLowerCase();
+        if (role === 'admin') setIsAdmin(true);
         if (member.first_name) setFirstName(member.first_name);
       }
 
-      // Fallback first name from email if none stored
       if (!member?.first_name && data.user.email) {
         setFirstName(data.user.email.split('@')[0]);
       }
@@ -170,6 +173,12 @@ export default function Dashboard() {
                 />
               )}
             </div>
+
+            {debug && (
+              <pre style={{marginTop:'2rem',fontSize:'0.7rem',color:'#888',textAlign:'left',maxWidth:'400px',overflow:'auto'}}>
+                {debug}
+              </pre>
+            )}
           </div>
         )}
 
