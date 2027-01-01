@@ -88,6 +88,11 @@ export default function Dashboard() {
     setCopied(true);
   };
 
+  const handleSignOut = async () => {
+    await supabase.auth.signOut();
+    window.location.href = '/login';
+  };
+
   const myRef = user?.email?.split('@')[0];
   const filteredViewers = viewers.filter(v => {
     const monthMatch = selectedMonth === 'all' || (v.Started_At && v.Started_At.startsWith(selectedMonth));
@@ -143,7 +148,7 @@ export default function Dashboard() {
                 >
                   {useOtherName && <span style={{color:'#84cc16',fontSize:'14px',fontWeight:'bold'}}>✓</span>}
                 </span>
-                <span style={{color:'#84cc16'}}>Sending for someone else</span>
+                <span style={{color:'#84cc16'}}>Generate for another member</span>
               </label>
 
               {useOtherName && (
@@ -208,6 +213,13 @@ export default function Dashboard() {
                 {enrollmentLink && <p style={{marginTop:'1rem',wordBreak:'break-all',color:'#84cc16'}}>{enrollmentLink}</p>}
               </div>
             )}
+
+            <button
+              onClick={handleSignOut}
+              style={{marginTop:'3rem',background:'transparent',color:'#84cc16',border:'1px solid #84cc16',padding:'10px 24px',borderRadius:'6px',cursor:'pointer',fontWeight:'600'}}
+            >
+              Sign Out
+            </button>
           </div>
         )}
       </div>
