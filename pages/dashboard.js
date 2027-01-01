@@ -106,35 +106,14 @@ export default function Dashboard() {
       <div style={{flex:1,display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',padding:'2rem',paddingBottom:'90px',textAlign:'center'}}>
         {activeTab === 'home' && (
           <div>
-            <h1 style={{fontSize:'1.75rem',color:'#84cc16',marginBottom:'2rem'}}>Network Marketing Explained in 15 Min</h1>
-
-            <div style={{marginBottom:'1.5rem'}}>
-              <label style={{display:'flex',alignItems:'center',justifyContent:'center',gap:'0.5rem',cursor:'pointer',marginBottom:'0.75rem'}}>
-                <input
-                  type="checkbox"
-                  checked={useOtherName}
-                  onChange={(e) => setUseOtherName(e.target.checked)}
-                  style={{width:'18px',height:'18px'}}
-                />
-                <span style={{color:'#84cc16'}}>Sending for someone else</span>
-              </label>
-              {useOtherName && (
-                <input
-                  type="text"
-                  placeholder="Their first name"
-                  value={sentByName}
-                  onChange={(e) => setSentByName(e.target.value)}
-                  style={{padding:'10px',borderRadius:'6px',border:'2px solid #84cc16',background:'black',color:'white',width:'220px',textAlign:'center'}}
-                />
-              )}
-            </div>
+            <h1 style={{fontSize:'1.75rem',color:'#84cc16',marginBottom:'2rem'}}>Reverse Engineered 15 min Video</h1>
 
             {!tempLink ? (
-              <button onClick={generateTempLink} style={{background:'#84cc16',color:'black',padding:'14px 32px',border:'none',borderRadius:'8px',fontWeight:'600',fontSize:'1.1rem',cursor:'pointer'}}>
-                Generate 48 hr link
+              <button onClick={generateTempLink} style={{background:'#84cc16',color:'black',padding:'14px 32px',border:'none',borderRadius:'8px',fontWeight:'600',fontSize:'1.1rem',cursor:'pointer',marginBottom:'1.5rem'}}>
+                Generate 48 hr Video Link
               </button>
             ) : (
-              <div style={{background:'#111',padding:'1.5rem',borderRadius:'12px',maxWidth:'500px'}}>
+              <div style={{background:'#111',padding:'1.5rem',borderRadius:'12px',maxWidth:'500px',marginBottom:'1.5rem'}}>
                 <p style={{wordBreak:'break-all',marginBottom:'1rem',color:'#84cc16'}}>{tempLink}</p>
                 <button onClick={copyLink} style={{background:'#333',color:'white',padding:'8px 20px',border:'1px solid #84cc16',borderRadius:'6px',cursor:'pointer'}}>
                   {copied ? 'Copied!' : 'Copy Link'}
@@ -145,6 +124,38 @@ export default function Dashboard() {
                 </button>
               </div>
             )}
+
+            <div style={{marginTop:'1rem'}}>
+              <label style={{display:'flex',alignItems:'center',justifyContent:'center',gap:'0.75rem',cursor:'pointer',marginBottom:'0.75rem'}}>
+                <span
+                  onClick={() => setUseOtherName(!useOtherName)}
+                  style={{
+                    width:'20px',
+                    height:'20px',
+                    border:'2px solid #84cc16',
+                    borderRadius:'4px',
+                    background:'black',
+                    display:'inline-flex',
+                    alignItems:'center',
+                    justifyContent:'center',
+                    cursor:'pointer'
+                  }}
+                >
+                  {useOtherName && <span style={{color:'#84cc16',fontSize:'14px',fontWeight:'bold'}}>✓</span>}
+                </span>
+                <span style={{color:'#84cc16'}}>Sending for someone else</span>
+              </label>
+
+              {useOtherName && (
+                <input
+                  type="text"
+                  placeholder="Their first name"
+                  value={sentByName}
+                  onChange={(e) => setSentByName(e.target.value)}
+                  style={{padding:'10px',borderRadius:'6px',border:'2px solid #84cc16',background:'black',color:'white',width:'220px',textAlign:'center'}}
+                />
+              )}
+            </div>
           </div>
         )}
 
