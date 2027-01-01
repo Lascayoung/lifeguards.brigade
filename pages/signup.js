@@ -43,17 +43,15 @@ export default function Signup() {
     const params = new URLSearchParams(window.location.search);
     const token = params.get('token');
 
-    const fullName = `${firstName.trim()} ${lastName.trim()}`.trim();
-
-    const { data, error } = await supabase.auth.signUp({
+    const { data: authData, error } = await supabase.auth.signUp({
       email,
       password,
-      options: {
-        data: {
-          full_name: fullName,
-          first_name: firstName.trim(),
-          last_name: lastName.trim()
-        }
+      options: { 
+        data: { 
+          first_name: firstName,
+          last_name: lastName,
+          full_name: `${firstName} ${lastName}`
+        } 
       }
     });
 
@@ -62,46 +60,29 @@ export default function Signup() {
       return;
     }
 
-    if (data.user) {
-      // Update the members table with first and last name
+    // Save first and last name to members table
+    if (authData?.user) {
       await supabase
         .from('members')
-        .update({
-          first_name: firstName.trim(),
-          last_name: lastName.trim(),
-          full_name: fullName,
-          slug: firstName.trim().toLowerCase().replace(/\s+/g, '-')
-        })
-        .eq('id', data.user.id);
+        .update({ first_name: firstName, last_name: lastName })
+        .eq('id', authData.user.id);
     }
 
-    // Mark the enrollment link as used
-    if (token) {
-      await supabase
-        .from('enrollment_links')
-        .update({ used: true })
-        .eq('token', token);
-    }
+    // Mark the link as used
+    await supabase
+      .from('enrollment_links')
+      .update({ used: true })
+      .eq('token', token);
 
     setMessage('Account created! You can now log in.');
-    setTimeout(() => {
-      window.location.href = '/login';
-    }, 1500);
   };
 
-  if (checking) {
-    return (
-      <div style={{background:'black',color:'white',minHeight:'100vh',display:'flex',alignItems:'center',justifyContent:'center'}}>
-        Checking link...
-      </div>
-    );
-  }
+  if (checking) return <div style={{background:'black',minHeight:'100vh'}} />;
 
   if (!valid) {
     return (
-      <div style={{background:'black',color:'white',minHeight:'100vh',display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',padding:'2rem',textAlign:'center'}}>
-        <p style={{color:'#84cc16'}}>{message}</p>
-        <a href="/login" style={{marginTop:'1.5rem',color:'#84cc16'}}>Go to login</a>
+      <div style={{background:'black',color:'white',minHeight:'100vh',display:'flex',alignItems:'center',justifyContent:'center',textAlign:'center',padding:'2rem'}}>
+        <p style={{color:'#84cc16',fontSize:'1.25rem'}}>{message}</p>
       </div>
     );
   }
