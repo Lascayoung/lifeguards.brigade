@@ -109,8 +109,10 @@ export default function Dashboard() {
   const myRef = getMyRef();
 
   const filteredViewers = viewers.filter(v => {
-    const monthMatch = selectedMonth === 'all' || (v.Started_At && v.Started_At.startsWith(selectedMonth));
+    if (!v.Started_At) return false;
+    const monthMatch = selectedMonth === 'all' || v.Started_At.startsWith(selectedMonth);
     if (!monthMatch) return false;
+
     if (isAdmin) {
       if (selectedMember === 'all') return true;
       return v.Referred_by === selectedMember;
@@ -174,30 +176,32 @@ export default function Dashboard() {
           <div style={{width:'100%',maxWidth:'600px'}}>
             <h2 style={{color:'#84cc16',marginBottom:'1rem'}}>Tracking</h2>
 
-            {isAdmin && (
-              <select
-                value={selectedMember}
-                onChange={(e) => setSelectedMember(e.target.value)}
-                style={{marginBottom:'1rem',marginRight:'0.5rem',padding:'8px',background:'#111',color:'white',border:'1px solid #84cc16'}}
-              >
-                <option value="all">All Members</option>
-                {membersList.map(m => (
-                  <option key={m.id} value={m.slug || m.email?.split('@')[0]}>
-                    {m.first_name || m.full_name || m.email}
-                  </option>
-                ))}
-              </select>
-            )}
+            <div style={{display:'flex',justifyContent:'center',gap:'0.5rem',marginBottom:'1rem',flexWrap:'wrap'}}>
+              {isAdmin && (
+                <select
+                  value={selectedMember}
+                  onChange={(e) => setSelectedMember(e.target.value)}
+                  style={{padding:'8px',background:'#111',color:'white',border:'1px solid #84cc16',borderRadius:'4px'}}
+                >
+                  <option value="all">All Members</option>
+                  {membersList.map(m => (
+                    <option key={m.id} value={m.slug || m.email?.split('@')[0]}>
+                      {m.first_name || m.full_name || m.email}
+                    </option>
+                  ))}
+                </select>
+              )}
 
-            <select
-              value={selectedMonth}
-              onChange={(e) => setSelectedMonth(e.target.value)}
-              style={{marginBottom:'1rem',padding:'8px',background:'#111',color:'white',border:'1px solid #84cc16'}}
-            >
-              <option value="all">All</option>
-              <option value="2026-12">December 2026</option>
-              <option value="2027-01">January 2027</option>
-            </select>
+              <select
+                value={selectedMonth}
+                onChange={(e) => setSelectedMonth(e.target.value)}
+                style={{padding:'8px',background:'#111',color:'white',border:'1px solid #84cc16',borderRadius:'4px'}}
+              >
+                <option value="all">All</option>
+                <option value="2026-12">December 2026</option>
+                <option value="2027-01">January 2027</option>
+              </select>
+            </div>
 
             {error && <p style={{color:'red'}}>{error}</p>}
 
@@ -205,9 +209,9 @@ export default function Dashboard() {
               <p>No viewers yet</p>
             ) : (
               filteredViewers.map(v => (
-                <div key={v.id || Math.random()} style={{background:'#111',padding:'1rem',marginBottom:'0.75rem',borderRadius:'8px',textAlign:'left'}}>
+                <div key={v.id || Math.random()} style={{background:'#1a1a1a',padding:'1rem',marginBottom:'0.75rem',borderRadius:'8px',textAlign:'left'}}>
                   <strong>{v.Name}</strong> — {v.Progress || 0}%
-                  <div style={{fontSize:'0.85rem',color:'#888'}}>
+                  <div style={{fontSize:'0.85rem',color:'#888',marginTop:'0.25rem'}}>
                     {v.Started_At ? new Date(v.Started_At).toLocaleDateString() : ''}
                   </div>
                 </div>
