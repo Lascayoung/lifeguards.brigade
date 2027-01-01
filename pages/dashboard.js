@@ -26,15 +26,22 @@ export default function Dashboard() {
 
   useEffect(() => {
     supabase.auth.getUser().then(async ({ data }) => {
-      if (!data.user) window.location.href = '/login';
-      else {
-        setUser(data.user);
-        const { data: member } = await supabase
-          .from('members')
-          .select('role, first_name')
-          .eq('id', data.user.id)
-          .maybeSingle();
-        if (member?.role === 'admin') setIsAdmin(true);
+      if (!data.user) {
+        window.location.href = '/login';
+        return;
+      }
+      setUser(data.user);
+
+      const { data: member, error } = await supabase
+        .from('members')
+        .select('role, first_name')
+        .eq('id', data.user.id)
+        .maybeSingle();
+
+      console.log('Member lookup:', member, error);
+
+      if (member?.role === 'admin' || member?.Role === 'admin') {
+        setIsAdmin(true);
       }
     });
   }, []);
