@@ -23,7 +23,6 @@ export default function Dashboard() {
   const [useOtherName, setUseOtherName] = useState(false);
   const [members, setMembers] = useState([]);
   const [selectedMember, setSelectedMember] = useState('all');
-  const [debug, setDebug] = useState('');
 
   useEffect(() => {
     supabase.auth.getUser().then(async ({ data }) => {
@@ -33,22 +32,27 @@ export default function Dashboard() {
       }
       setUser(data.user);
 
-      const { data: member, error: memberError } = await supabase
+      const { data: member } = await supabase
         .from('members')
-        .select('*')
+        .select('role, first_name, full_name')
         .eq('id', data.user.id)
         .maybeSingle();
-
-      setDebug(JSON.stringify({ member, memberError }, null, 2));
 
       if (member) {
         const role = (member.role || member.Role || '').toLowerCase();
         if (role === 'admin') setIsAdmin(true);
-        if (member.first_name) setFirstName(member.first_name);
+
+        if (member.first_name) {
+          setFirstName(member.first_name);
+        } else if (member.full_name) {
+          const name = member.full_name.split(' ')[0];
+          setFirstName(name.charAt(0).toUpperCase() + name.slice(1));
+        }
       }
 
-      if (!member?.first_name && data.user.email) {
-        setFirstName(data.user.email.split('@')[0]);
+      if (!member?.first_name && !member?.full_name && data.user.email) {
+        const emailName = data.user.email.split('@')[0];
+        setFirstName(emailName.charAt(0).toUpperCase() + emailName.slice(1));
       }
     });
   }, []);
@@ -173,12 +177,6 @@ export default function Dashboard() {
                 />
               )}
             </div>
-
-            {debug && (
-              <pre style={{marginTop:'2rem',fontSize:'0.7rem',color:'#888',textAlign:'left',maxWidth:'400px',overflow:'auto'}}>
-                {debug}
-              </pre>
-            )}
           </div>
         )}
 
